@@ -43,27 +43,22 @@ canvas{display:block}
 }
 
 /* ============================================================
-   2. 右上控制栏
+   2. 右上控制
    ============================================================ */
-#ctrl{
-  position:fixed;top:14px;right:14px;z-index:70;
-  display:flex;gap:8px;
-}
+#ctrl{position:fixed;top:14px;right:14px;z-index:70;display:flex;gap:8px}
 .cbtn{
   width:38px;height:38px;
   display:flex;align-items:center;justify-content:center;
-  border:1px solid rgba(255,107,157,.22);
-  border-radius:50%;
+  border:1px solid rgba(255,107,157,.22);border-radius:50%;
   background:rgba(20,8,26,.6);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  color:var(--pink-soft);
-  font-size:15px;cursor:pointer;
-  transition:.3s;
-  font-family:inherit;
+  color:var(--pink-soft);font-size:15px;cursor:pointer;
+  transition:.3s;font-family:inherit;
 }
 .cbtn:hover{border-color:rgba(255,107,157,.7);background:rgba(255,107,157,.16);color:#fff}
 .cbtn:active{transform:scale(.9)}
 .cbtn.off{opacity:.4}
+.cbtn.active{border-color:rgba(255,107,157,.9);background:rgba(255,107,157,.24);color:#fff}
 
 /* ============================================================
    3. 场景
@@ -88,10 +83,8 @@ canvas{display:block}
   position:relative;
   display:inline-flex;align-items:center;justify-content:center;
   padding:14px 40px;
-  border:1px solid rgba(255,107,157,.42);
-  border-radius:999px;
-  background:rgba(255,107,157,.06);
-  color:var(--pink-pale);
+  border:1px solid rgba(255,107,157,.42);border-radius:999px;
+  background:rgba(255,107,157,.06);color:var(--pink-pale);
   font-family:inherit;font-size:15px;letter-spacing:.22em;text-indent:.22em;
   cursor:pointer;overflow:hidden;
   transition:all .4s cubic-bezier(.22,1,.36,1);
@@ -105,8 +98,7 @@ canvas{display:block}
 }
 .btn:hover::before{transform:translateX(120%)}
 .btn:hover{
-  border-color:rgba(255,107,157,.95);
-  background:rgba(255,107,157,.18);
+  border-color:rgba(255,107,157,.95);background:rgba(255,107,157,.18);
   box-shadow:0 0 30px rgba(255,107,157,.45),0 0 60px rgba(255,107,157,.18);
   color:#fff;transform:translateY(-2px);
 }
@@ -116,7 +108,7 @@ canvas{display:block}
    5. 密码锁
    ============================================================ */
 #s-lock .lock-ico{
-  font-size:44px;margin-bottom:26px;
+  font-size:44px;margin-bottom:22px;
   filter:drop-shadow(0 0 24px rgba(255,107,157,.65));
   animation:beat 2.2s ease-in-out infinite;
 }
@@ -129,28 +121,37 @@ canvas{display:block}
 }
 #s-lock .lock-title{
   font-size:17px;letter-spacing:.26em;text-indent:.26em;
-  color:var(--pink-pale);margin-bottom:12px;
+  color:var(--pink-pale);margin-bottom:10px;
   text-shadow:0 0 26px rgba(255,107,157,.5);
 }
 #s-lock .lock-hint{
   font-size:13px;color:#8f7d9c;letter-spacing:.14em;
-  line-height:2;text-align:center;margin-bottom:34px;
+  line-height:2;text-align:center;margin-bottom:26px;
 }
+.visit-badge{
+  margin-bottom:18px;
+  font-size:11px;color:#6b5b78;letter-spacing:.2em;
+  padding:5px 14px;border:1px solid rgba(255,107,157,.14);
+  border-radius:999px;background:rgba(255,107,157,.04);
+}
+.visit-badge b{color:var(--pink);font-weight:400}
 .lock-boxes{display:flex;gap:14px;margin-bottom:10px}
 .lock-box{
   width:52px;height:64px;
   display:flex;align-items:center;justify-content:center;
-  border:1px solid rgba(255,107,157,.28);
-  border-radius:12px;
+  border:1px solid rgba(255,107,157,.28);border-radius:12px;
   background:rgba(255,255,255,.025);
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:26px;color:var(--pink-pale);
-  transition:.28s;
+  font-size:26px;color:var(--pink-pale);transition:.28s;
 }
-.lock-box.filled{border-color:rgba(255,107,157,.75);background:rgba(255,107,157,.10);
-  box-shadow:0 0 20px rgba(255,107,157,.35)}
-.lock-box.err{border-color:#ff4d6d;background:rgba(255,77,109,.16);
-  animation:shake .42s ease}
+.lock-box.filled{
+  border-color:rgba(255,107,157,.75);background:rgba(255,107,157,.10);
+  box-shadow:0 0 20px rgba(255,107,157,.35);
+}
+.lock-box.err{
+  border-color:#ff4d6d;background:rgba(255,77,109,.16);
+  animation:shake .42s ease;
+}
 @keyframes shake{
   0%,100%{transform:translateX(0)}
   20%{transform:translateX(-8px)}
@@ -159,33 +160,24 @@ canvas{display:block}
   80%{transform:translateX(6px)}
 }
 #s-lock .lock-tip{
-  margin-top:20px;font-size:11.5px;color:#5c4c68;
+  margin-top:18px;font-size:11.5px;color:#5c4c68;
   letter-spacing:.14em;cursor:pointer;
   border-bottom:1px dashed rgba(92,76,104,.6);padding-bottom:2px;
   transition:.3s;
 }
 #s-lock .lock-tip:hover{color:#9b8aa8;border-color:rgba(155,138,168,.6)}
 #s-lock .lock-reveal{
-  margin-top:16px;font-size:12.5px;color:var(--pink-soft);
+  margin-top:14px;font-size:12.5px;color:var(--pink-soft);
   letter-spacing:.1em;line-height:1.9;text-align:center;
-  opacity:0;transition:opacity .5s;max-width:300px;
+  opacity:0;transition:opacity .5s;max-width:300px;white-space:pre-wrap;
 }
 #s-lock .lock-reveal.show{opacity:1}
-
-/* 数字键盘（触屏友好） */
-.keypad{
-  margin-top:30px;
-  display:grid;grid-template-columns:repeat(3,64px);
-  gap:10px;
-}
+.keypad{margin-top:26px;display:grid;grid-template-columns:repeat(3,64px);gap:10px}
 .kbtn{
-  height:56px;
-  border:1px solid rgba(255,107,157,.16);
-  border-radius:12px;
-  background:rgba(255,255,255,.02);
-  color:#e0d0e2;font-family:inherit;font-size:19px;
-  cursor:pointer;transition:.2s;
+  height:56px;border:1px solid rgba(255,107,157,.16);border-radius:12px;
+  background:rgba(255,255,255,.02);color:#e0d0e2;
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:19px;cursor:pointer;transition:.2s;
 }
 .kbtn:hover{background:rgba(255,107,157,.12);border-color:rgba(255,107,157,.5)}
 .kbtn:active{transform:scale(.93);background:rgba(255,107,157,.2)}
@@ -228,16 +220,13 @@ canvas{display:block}
   font-size:13px;letter-spacing:.5em;text-indent:.5em;
   color:var(--muted);margin-bottom:8px;
 }
-#s2 .cd-sub{
-  font-size:15px;letter-spacing:.16em;color:#c9b6d0;margin-bottom:44px;
-}
+#s2 .cd-sub{font-size:15px;letter-spacing:.16em;color:#c9b6d0;margin-bottom:44px}
 #s2 .cd-grid{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px}
 .cd-cell{display:flex;flex-direction:column;align-items:center;min-width:66px}
 .cd-num{
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
   font-size:38px;font-weight:300;letter-spacing:.02em;
-  color:var(--pink-pale);
-  text-shadow:0 0 24px rgba(255,107,157,.55);
+  color:var(--pink-pale);text-shadow:0 0 24px rgba(255,107,157,.55);
   transition:transform .18s ease;line-height:1.1;
 }
 .cd-num.tick{transform:translateY(-3px)}
@@ -266,7 +255,7 @@ canvas{display:block}
 /* ============================================================
    9. 主页
    ============================================================ */
-#s3{justify-content:flex-start;padding:70px 20px 40px}
+#s3{justify-content:flex-start;padding:66px 20px 56px}
 #s3 .home-head{margin-top:10px;text-align:center;flex:0 0 auto}
 #s3 .home-title{
   font-size:22px;letter-spacing:.3em;text-indent:.3em;
@@ -279,14 +268,13 @@ canvas{display:block}
 }
 #s3 .home-desc{font-size:12.5px;color:#8a7897;letter-spacing:.24em;text-indent:.24em}
 .grid{
-  margin-top:30px;width:100%;max-width:420px;
+  margin-top:28px;width:100%;max-width:420px;
   display:grid;grid-template-columns:1fr 1fr;gap:11px;
   flex:0 0 auto;padding-bottom:30px;
 }
 .gbtn{
   position:relative;padding:18px 14px;
-  border:1px solid rgba(255,107,157,.18);
-  border-radius:14px;
+  border:1px solid rgba(255,107,157,.18);border-radius:14px;
   background:linear-gradient(150deg,rgba(255,107,157,.055),rgba(120,60,180,.045));
   color:#e8d8e6;font-family:inherit;cursor:pointer;text-align:left;
   transition:all .38s cubic-bezier(.22,1,.36,1);overflow:hidden;
@@ -310,13 +298,16 @@ canvas{display:block}
 .gbtn .nm{font-size:14px;letter-spacing:.1em;display:block;color:#f0e2ef}
 .gbtn .sm{font-size:10.5px;color:#7d6b8a;letter-spacing:.05em;display:block;margin-top:5px}
 .gbtn.wide{grid-column:span 2}
-.counter{
-  position:fixed;bottom:12px;left:0;right:0;
-  text-align:center;z-index:12;
-  font-size:11px;letter-spacing:.24em;text-indent:.24em;
-  color:#5c4c68;pointer-events:none;
+
+/* 底部状态栏 */
+.statusbar{
+  position:fixed;bottom:10px;left:0;right:0;z-index:12;
+  display:flex;justify-content:center;gap:20px;
+  font-size:10.5px;letter-spacing:.18em;color:#4a3d54;
+  pointer-events:none;flex-wrap:wrap;padding:0 16px;
 }
-.counter b{color:var(--pink);font-weight:400}
+.statusbar b{color:var(--pink);font-weight:400}
+.statusbar .dot{color:#332a3c}
 
 /* ============================================================
    10. 弹窗
@@ -332,9 +323,8 @@ canvas{display:block}
 #modal.open{opacity:1;visibility:visible}
 .modal-box{
   width:100%;max-width:400px;max-height:84vh;overflow-y:auto;
-  padding:32px 24px 28px;
-  border:1px solid rgba(255,107,157,.28);
-  border-radius:20px;
+  padding:32px 24px 26px;
+  border:1px solid rgba(255,107,157,.28);border-radius:20px;
   background:linear-gradient(165deg,rgba(30,12,34,.98),rgba(14,6,20,.99));
   box-shadow:0 24px 80px rgba(255,60,120,.18),0 0 0 1px rgba(255,255,255,.03) inset;
   transform:scale(.9) translateY(14px);
@@ -366,16 +356,13 @@ canvas{display:block}
   letter-spacing:.16em;text-align:center;
 }
 .m-close{
-  display:block;margin:26px auto 0;padding:11px 34px;
+  display:block;margin:22px auto 0;padding:11px 34px;
   border:1px solid rgba(255,107,157,.3);border-radius:999px;
   background:transparent;color:var(--pink-soft);
   font-family:inherit;font-size:13px;letter-spacing:.24em;text-indent:.24em;
   cursor:pointer;transition:.35s;
 }
-.m-close:hover{
-  background:rgba(255,107,157,.14);
-  border-color:rgba(255,107,157,.75);color:#fff;
-}
+.m-close:hover{background:rgba(255,107,157,.14);border-color:rgba(255,107,157,.75);color:#fff}
 .m-input{
   display:block;width:100%;margin:18px 0 0;padding:12px 16px;
   border:1px solid rgba(255,107,157,.25);border-radius:10px;
@@ -387,22 +374,69 @@ canvas{display:block}
 .m-input:focus{border-color:rgba(255,107,157,.7);background:rgba(255,107,157,.07)}
 .m-input::placeholder{color:#5c4c68}
 
+/* 朗读按钮 */
+.speak-row{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.speak-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 20px;border:1px solid rgba(255,107,157,.28);
+  border-radius:999px;background:rgba(255,107,157,.05);
+  color:var(--pink-soft);font-family:inherit;font-size:12px;
+  letter-spacing:.16em;cursor:pointer;transition:.3s;
+}
+.speak-btn:hover{background:rgba(255,107,157,.18);border-color:rgba(255,107,157,.7);color:#fff}
+.speak-btn.playing{
+  background:rgba(255,107,157,.28);border-color:rgba(255,107,157,.9);
+  color:#fff;animation:speakPulse 1.1s ease-in-out infinite;
+}
+@keyframes speakPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,107,157,.5)}
+  50%{box-shadow:0 0 0 8px rgba(255,107,157,0)}
+}
+.speak-btn .ico-s{font-size:13px}
+
+/* 信纸纹理 */
+.paper{
+  position:relative;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 30px,
+      rgba(255,107,157,.10) 30px,
+      rgba(255,107,157,.10) 31px
+    ),
+    linear-gradient(170deg,rgba(255,248,252,.035),rgba(255,240,248,.015));
+  border-radius:8px;
+  padding:16px 16px 16px 20px;
+  margin-top:4px;
+}
+.paper::before{
+  content:"";position:absolute;left:8px;top:0;bottom:0;width:1px;
+  background:rgba(255,107,157,.28);
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  opacity:.30;border-radius:8px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  mix-blend-mode:overlay;
+}
+.paper .m-body{text-align:left;position:relative;z-index:1}
+
 /* ============================================================
-   11. 进度条模块
+   11. 进度条
    ============================================================ */
 .pg-wrap{margin-top:20px}
 .pg-track{
   height:12px;border-radius:999px;overflow:hidden;
   background:rgba(255,255,255,.06);
-  border:1px solid rgba(255,107,157,.16);
-  position:relative;
+  border:1px solid rgba(255,107,157,.16);position:relative;
 }
 .pg-fill{
   height:100%;width:0;border-radius:999px;
   background:linear-gradient(90deg,#c94a86,#ff6b9d,#ffd89b);
   box-shadow:0 0 18px rgba(255,107,157,.7);
   transition:width 1.4s cubic-bezier(.22,1,.36,1);
-  position:relative;
+  position:relative;overflow:hidden;
 }
 .pg-fill::after{
   content:"";position:absolute;inset:0;
@@ -422,39 +456,26 @@ canvas{display:block}
 .pg-info{margin-top:14px;font-size:12px;color:#8a7897;line-height:2;letter-spacing:.08em}
 
 /* ============================================================
-   12. 时间轴模块
+   12. 时间轴
    ============================================================ */
-.tl{
-  position:relative;margin-top:8px;padding-left:26px;
-  text-align:left;
-}
+.tl{position:relative;margin-top:8px;padding-left:26px;text-align:left}
 .tl::before{
-  content:"";position:absolute;left:8px;top:6px;bottom:6px;
-  width:1px;
+  content:"";position:absolute;left:8px;top:6px;bottom:6px;width:1px;
   background:linear-gradient(180deg,transparent,rgba(255,107,157,.5),rgba(255,107,157,.12),transparent);
 }
 .tl-item{position:relative;margin-bottom:22px}
 .tl-item::before{
   content:"";position:absolute;left:-22px;top:7px;
   width:9px;height:9px;border-radius:50%;
-  background:var(--pink);
-  box-shadow:0 0 14px rgba(255,107,157,.9);
+  background:var(--pink);box-shadow:0 0 14px rgba(255,107,157,.9);
 }
 .tl-date{
   font-size:10.5px;color:#7d6b8a;letter-spacing:.2em;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  margin-bottom:6px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:6px;
 }
-.tl-text{
-  font-size:14.5px;line-height:1.95;color:#e4d5e6;letter-spacing:.02em;
-}
-.tl-empty{
-  text-align:center;color:#6b5b78;font-size:13px;
-  padding:26px 0;letter-spacing:.1em;
-}
-.tl-add{
-  display:flex;gap:8px;margin-top:18px;
-}
+.tl-text{font-size:14.5px;line-height:1.95;color:#e4d5e6;letter-spacing:.02em;padding-right:22px}
+.tl-empty{text-align:center;color:#6b5b78;font-size:13px;padding:26px 0;letter-spacing:.1em}
+.tl-add{display:flex;gap:8px;margin-top:18px}
 .tl-add input{
   flex:1;min-width:0;padding:10px 14px;
   border:1px solid rgba(255,107,157,.22);border-radius:10px;
@@ -479,7 +500,7 @@ canvas{display:block}
 .tl-del:hover{color:#ff4d6d;background:rgba(255,77,109,.12)}
 
 /* ============================================================
-   13. 心跳模块
+   13. 心跳
    ============================================================ */
 .beat-zone{display:flex;flex-direction:column;align-items:center;padding:16px 0}
 .beat-heart{
@@ -509,7 +530,7 @@ canvas{display:block}
 @keyframes caretBlink{50%{opacity:0}}
 
 /* ============================================================
-   15. 粒子特效
+   15. 粒子
    ============================================================ */
 .rain-heart{
   position:fixed;z-index:55;pointer-events:none;will-change:transform,opacity;
@@ -530,6 +551,16 @@ canvas{display:block}
   20%{opacity:1;transform:translateY(-40px) scale(1)}
   100%{transform:translateY(-70vh) scale(.5);opacity:0}
 }
+.petal{
+  position:fixed;z-index:55;pointer-events:none;
+  animation:petalFall linear forwards;
+}
+@keyframes petalFall{
+  0%{transform:translateY(-8vh) rotate(0deg) scale(.7);opacity:0}
+  8%{opacity:.95}
+  92%{opacity:.95}
+  100%{transform:translateY(108vh) rotate(720deg) scale(1);opacity:0}
+}
 
 /* ============================================================
    16. 长按彩蛋
@@ -538,21 +569,17 @@ canvas{display:block}
   position:fixed;bottom:0;left:0;height:3px;width:0%;
   background:linear-gradient(90deg,#c94a86,#ff6b9d,#ffd89b);
   box-shadow:0 0 16px rgba(255,107,157,.9);
-  z-index:80;pointer-events:none;
-  transition:width .06s linear;
+  z-index:80;pointer-events:none;transition:width .06s linear;
 }
 #lp-tip{
   position:fixed;bottom:14px;left:0;right:0;text-align:center;
   font-size:10.5px;color:#3f3548;letter-spacing:.3em;
-  z-index:80;pointer-events:none;
-  opacity:0;transition:opacity .4s;
+  z-index:80;pointer-events:none;opacity:0;transition:opacity .4s;
 }
 #lp-tip.show{opacity:1}
-
 #egg{
   position:fixed;inset:0;z-index:95;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:40px 30px;
   background:radial-gradient(ellipse at center,rgba(30,10,36,.97),rgba(4,1,8,.99));
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -562,11 +589,10 @@ canvas{display:block}
 #egg.show{opacity:1;visibility:visible}
 #egg .egg-txt{
   font-size:18px;line-height:2.6;letter-spacing:.1em;
-  color:#f0e2ef;text-align:center;max-width:340px;
-  white-space:pre-wrap;
+  color:#f0e2ef;text-align:center;max-width:340px;white-space:pre-wrap;
 }
 #egg .egg-sub{
-  margin-top:36px;font-size:12px;color:#6b5b78;
+  margin-top:32px;font-size:12px;color:#6b5b78;
   letter-spacing:.24em;cursor:pointer;
   border-bottom:1px solid rgba(107,91,120,.4);padding-bottom:3px;
 }
@@ -574,15 +600,17 @@ canvas{display:block}
 /* ============================================================
    17. 响应式
    ============================================================ */
-@media(max-height:700px){
+@media(max-height:720px){
   #s3 .home-head{margin-top:0}
-  .grid{margin-top:18px;gap:9px}
+  .grid{margin-top:16px;gap:9px}
   .gbtn{padding:14px 12px}
   .cd-num{font-size:30px}
   #s0 .heart-door{width:96px;height:96px}
-  #s-lock .lock-ico{font-size:34px;margin-bottom:16px}
-  .keypad{margin-top:20px;gap:8px;grid-template-columns:repeat(3,58px)}
-  .kbtn{height:48px}
+  #s-lock .lock-ico{font-size:34px;margin-bottom:14px}
+  .keypad{margin-top:18px;gap:8px;grid-template-columns:repeat(3,58px)}
+  .kbtn{height:46px}
+  #s-lock .lock-hint{margin-bottom:16px}
+  .visit-badge{margin-bottom:12px}
 }
 </style>
 </head>
@@ -595,14 +623,15 @@ canvas{display:block}
 <!-- 右上控制 -->
 <div id="ctrl">
   <button class="cbtn" id="btnMusic" title="音乐">♪</button>
-  <button class="cbtn" id="btnTheme" title="换景">❄</button>
+  <button class="cbtn" id="btnTheme" title="换景">♥</button>
 </div>
 
 <!-- ========== 密码锁 ========== -->
 <section class="scene active" id="s-lock">
   <div class="lock-ico">🔒</div>
   <div class="lock-title">这里锁着一些话</div>
-  <div class="lock-hint">四位数。<br>那天的时间。</div>
+  <div class="visit-badge">第 <b id="visitNum">1</b> 次来</div>
+  <div class="lock-hint">四位数。<br>就是今天。</div>
 
   <div class="lock-boxes">
     <div class="lock-box" data-i="0"></div>
@@ -690,11 +719,18 @@ canvas{display:block}
     <button class="gbtn" data-m="hug"><span class="ico">🫂</span><span class="nm">抱一下</span><span class="sm">虚拟但很暖</span></button>
     <button class="gbtn" data-m="letter"><span class="ico">📜</span><span class="nm">一封信</span><span class="sm">慢慢读</span></button>
     <button class="gbtn" data-m="timeline"><span class="ico">🕯️</span><span class="nm">你说过的话</span><span class="sm">我都记着</span></button>
+    <button class="gbtn" data-m="constellation"><span class="ico">🌌</span><span class="nm">我们的星座</span><span class="sm">连起来看</span></button>
     <button class="gbtn wide" data-m="secret"><span class="ico">🔮</span><span class="nm">这里有个秘密</span><span class="sm">只有你能打开</span></button>
   </div>
 </section>
 
-<div class="counter" id="counter">已经为你点亮 <b id="hCount">0</b> 颗心</div>
+<div class="statusbar">
+  <span>第 <b id="visitNum2">1</b> 次来</span>
+  <span class="dot">·</span>
+  <span>已经待了 <b id="stayTime">0:00</b></span>
+  <span class="dot">·</span>
+  <span>点亮 <b id="hCount">0</b> 颗心</span>
+</div>
 
 <!-- 弹窗 -->
 <div id="modal">
@@ -703,6 +739,11 @@ canvas{display:block}
     <div class="m-line"></div>
     <div class="m-body" id="mBody"></div>
     <div id="mExtra"></div>
+    <div class="speak-row" id="speakRow" style="display:none">
+      <button class="speak-btn" id="speakBtn">
+        <span class="ico-s">🔊</span><span id="speakLabel">念给我听</span>
+      </button>
+    </div>
     <button class="m-close" onclick="closeModal()">收起</button>
   </div>
 </div>
@@ -717,49 +758,109 @@ canvas{display:block}
 
 <script>
 /* ============================================================
-   ★★★ 配置区 —— 想改就改这里 ★★★
+   ★★★ 配置区 ★★★
    ============================================================ */
 var CONFIG = {
-  /* 开场密码（四位数，字符串） */
+  /* 密码模式：
+     'daily' = 每天不同（月+日，如 3月15日 → "0315"）
+     'fixed' = 用下面 PASSWORD 的固定密码 */
+  PASSWORD_MODE: "daily",
   PASSWORD: "0303",
 
-  /* 密码提示，点「忘了？」后显示 */
-  PASSWORD_HINT: "提示：凌晨的那个时间点。\n三点零三分。",
+  PASSWORD_HINT: "提示：\n就是今天的日期。\n月和日，四位数。\n（比如三月十五日 → 0315）",
 
-  /* 倒计时目标：下一个凌晨三点（小时, 分钟） */
   CD_HOUR: 3,
   CD_MINUTE: 0,
 
-  /* 默认起始日期（"我们多久了" 和 "纪念日进度" 的初始值） */
   DEFAULT_START: "2023-01-01",
-
-  /* 默认目标日期（纪念日进度用） */
   DEFAULT_TARGET: "2025-01-01",
 
-  /* 长按彩蛋要按住多少毫秒 */
   LONGPRESS_MS: 5000,
-
-  /* 长按彩蛋的那句话 */
   EGG_TEXT: "还有一句没说完。\n\n我很想你。\n\n现在，也很想。",
 
-  /* 背景音乐开关默认值 */
   MUSIC_ON: true,
 
-  /* 粒子主题顺序：heart / snow / firefly */
-  THEMES: ["heart", "snow", "firefly"]
+  /* 主题顺序：heart / sakura / snow / firefly / constellation */
+  THEMES: ["heart", "sakura", "snow", "firefly", "constellation"],
+
+  /* 语音朗读 */
+  SPEECH_RATE: 0.92,
+  SPEECH_PITCH: 1.02,
+
+  /* 星座主题的参数 */
+  STAR_COUNT: 42,
+  LINK_DIST: 145,
+  POINTER_DIST: 185
 };
 
 /* ============================================================
-   粒子引擎（三种主题）
+   工具
+   ============================================================ */
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+function escapeHTML(s){
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* 今日密码 */
+function getPassword(){
+  if(CONFIG.PASSWORD_MODE === 'fixed' && CONFIG.PASSWORD) return CONFIG.PASSWORD;
+  var d = new Date();
+  return pad2(d.getMonth() + 1) + pad2(d.getDate());
+}
+
+/* ============================================================
+   访问统计
+   ============================================================ */
+var VISIT_KEY = 'ns_visit_count';
+var visitCount = 1;
+
+(function initVisit(){
+  try{
+    var v = parseInt(localStorage.getItem(VISIT_KEY) || '0', 10);
+    if(isNaN(v)) v = 0;
+    v += 1;
+    localStorage.setItem(VISIT_KEY, String(v));
+    visitCount = v;
+  }catch(e){ visitCount = 1; }
+  var a = document.getElementById('visitNum');
+  var b = document.getElementById('visitNum2');
+  if(a) a.textContent = visitCount;
+  if(b) b.textContent = visitCount;
+})();
+
+/* ============================================================
+   停留计时
+   ============================================================ */
+var stayStart = 0;
+var stayTimer = null;
+
+function startStay(){
+  if(stayTimer) return;
+  stayStart = Date.now();
+  stayTimer = setInterval(function(){
+    var s = Math.floor((Date.now() - stayStart) / 1000);
+    var mm = Math.floor(s / 60);
+    var ss = s % 60;
+    var el = document.getElementById('stayTime');
+    if(el) el.textContent = mm + ':' + pad2(ss);
+  }, 1000);
+}
+
+/* ============================================================
+   粒子引擎（五种主题）
    ============================================================ */
 var Particles = (function(){
   var cv = document.getElementById('bg-particles');
   var ctx = cv.getContext('2d');
   var W, H, DPR;
   var list = [];
+  var stars = [];
   var mode = 'heart';
-  var COUNT = { heart: 46, snow: 70, firefly: 34 };
   var t = 0;
+  var pointer = { x: -9999, y: -9999 };
+
+  var COUNT = { heart: 46, sakura: 38, snow: 70, firefly: 34, constellation: 42 };
 
   function resize(){
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -772,12 +873,17 @@ var Particles = (function(){
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   resize();
-  window.addEventListener('resize', function(){
-    resize();
-    rebuild();
+
+  /* ---------- 指针追踪 ---------- */
+  window.addEventListener('pointermove', function(e){
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  }, { passive: true });
+  window.addEventListener('pointerleave', function(){
+    pointer.x = -9999; pointer.y = -9999;
   });
 
-  /* 爱心路径 */
+  /* ---------- 形状路径 ---------- */
   function heartPath(c, x, y, s){
     c.beginPath();
     var tt = s * 0.3;
@@ -789,10 +895,19 @@ var Particles = (function(){
     c.closePath();
   }
 
+  /* 樱花花瓣路径 */
+  function petalPath(c, s){
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.bezierCurveTo(s * 0.75, s * 0.18, s * 0.62, s * 0.92, 0, s);
+    c.bezierCurveTo(-s * 0.62, s * 0.92, -s * 0.75, s * 0.18, 0, 0);
+    c.closePath();
+  }
+
+  /* ---------- 生成器 ---------- */
   function mkHeart(){
     return {
-      x: Math.random() * W,
-      y: Math.random() * H,
+      x: Math.random() * W, y: Math.random() * H,
       s: 6 + Math.random() * 20,
       vy: -(0.16 + Math.random() * 0.55),
       vx: (Math.random() - 0.5) * 0.32,
@@ -804,10 +919,24 @@ var Particles = (function(){
     };
   }
 
+  function mkSakura(){
+    return {
+      x: Math.random() * W, y: Math.random() * H,
+      s: 7 + Math.random() * 13,
+      vy: 0.35 + Math.random() * 0.85,
+      vx: (Math.random() - 0.5) * 0.55,
+      a: 0.28 + Math.random() * 0.55,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.026,
+      phase: Math.random() * Math.PI * 2,
+      wob: 0.5 + Math.random() * 1.2,
+      deep: Math.random() < 0.30
+    };
+  }
+
   function mkSnow(){
     return {
-      x: Math.random() * W,
-      y: Math.random() * H,
+      x: Math.random() * W, y: Math.random() * H,
       s: 1.2 + Math.random() * 3.4,
       vy: 0.25 + Math.random() * 0.85,
       vx: (Math.random() - 0.5) * 0.5,
@@ -820,8 +949,7 @@ var Particles = (function(){
 
   function mkFly(){
     return {
-      x: Math.random() * W,
-      y: Math.random() * H,
+      x: Math.random() * W, y: Math.random() * H,
       s: 1.4 + Math.random() * 2.6,
       vx: (Math.random() - 0.5) * 0.30,
       vy: (Math.random() - 0.5) * 0.26,
@@ -832,23 +960,41 @@ var Particles = (function(){
     };
   }
 
+  function mkStar(){
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.16,
+      vy: (Math.random() - 0.5) * 0.16,
+      r: 0.9 + Math.random() * 1.9,
+      phase: Math.random() * Math.PI * 2,
+      tw: 0.4 + Math.random() * 1.4,
+      gold: Math.random() < 0.3
+    };
+  }
+
   function rebuild(){
     list = [];
+    stars = [];
     var n = COUNT[mode] || 46;
     for(var i = 0; i < n; i++){
       if(mode === 'heart') list.push(mkHeart());
+      else if(mode === 'sakura') list.push(mkSakura());
       else if(mode === 'snow') list.push(mkSnow());
-      else list.push(mkFly());
+      else if(mode === 'firefly') list.push(mkFly());
+      else stars.push(mkStar());
     }
   }
   rebuild();
 
   function respawn(i){
     if(mode === 'heart') list[i] = mkHeart();
+    else if(mode === 'sakura') list[i] = mkSakura();
     else if(mode === 'snow') list[i] = mkSnow();
-    else list[i] = mkFly();
+    else if(mode === 'firefly') list[i] = mkFly();
   }
 
+  /* ---------- 绘制 ---------- */
   function drawHeart(p){
     var col = p.gold ? '255,216,155' : '255,107,157';
     ctx.save();
@@ -862,6 +1008,33 @@ var Particles = (function(){
     ctx.restore();
   }
 
+  function drawSakura(p){
+    var base = p.deep ? '255,150,185' : '255,196,214';
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    /* 花瓣 */
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = 'rgba(' + base + ',' + (p.a * 0.9) + ')';
+    ctx.fillStyle = 'rgba(' + base + ',' + p.a + ')';
+    petalPath(ctx, p.s);
+    ctx.fill();
+    /* 中脉 */
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,' + (p.a * 0.45) + ')';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(0, p.s * 0.12);
+    ctx.lineTo(0, p.s * 0.86);
+    ctx.stroke();
+    /* 边缘微光 */
+    ctx.strokeStyle = 'rgba(255,235,242,' + (p.a * 0.5) + ')';
+    ctx.lineWidth = 0.6;
+    petalPath(ctx, p.s);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawSnow(p){
     ctx.save();
     ctx.translate(p.x, p.y);
@@ -869,7 +1042,6 @@ var Particles = (function(){
     ctx.shadowBlur = 10;
     ctx.shadowColor = 'rgba(200,225,255,' + p.a + ')';
     ctx.fillStyle = 'rgba(225,238,255,' + p.a + ')';
-    /* 六角雪花 */
     for(var k = 0; k < 6; k++){
       ctx.save();
       ctx.rotate(k * Math.PI / 3);
@@ -896,9 +1068,95 @@ var Particles = (function(){
     ctx.restore();
   }
 
+  /* ---------- 星座 ---------- */
+  function drawConstellation(){
+    var n = stars.length;
+    var i, j, p, q, dx, dy, dist;
+
+    /* 更新位置 */
+    for(i = 0; i < n; i++){
+      p = stars[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if(p.x < -20) p.x = W + 20;
+      if(p.x > W + 20) p.x = -20;
+      if(p.y < -20) p.y = H + 20;
+      if(p.y > H + 20) p.y = -20;
+    }
+
+    /* 连线 */
+    for(i = 0; i < n; i++){
+      p = stars[i];
+      for(j = i + 1; j < n; j++){
+        q = stars[j];
+        dx = p.x - q.x;
+        dy = p.y - q.y;
+        dist = Math.sqrt(dx * dx + dy * dy);
+        if(dist < CONFIG.LINK_DIST){
+          var alpha = (1 - dist / CONFIG.LINK_DIST) * 0.30;
+          ctx.strokeStyle = 'rgba(255,160,200,' + alpha + ')';
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
+      }
+      /* 指针连线（更亮） */
+      if(pointer.x > -9000){
+        dx = p.x - pointer.x;
+        dy = p.y - pointer.y;
+        dist = Math.sqrt(dx * dx + dy * dy);
+        if(dist < CONFIG.POINTER_DIST){
+          var a2 = (1 - dist / CONFIG.POINTER_DIST) * 0.72;
+          ctx.strokeStyle = 'rgba(255,214,232,' + a2 + ')';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* 星点 */
+    for(i = 0; i < n; i++){
+      p = stars[i];
+      var tw = 0.55 + Math.sin(t * p.tw + p.phase) * 0.45;
+      var col = p.gold ? '255,216,155' : '255,182,212';
+      ctx.save();
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = 'rgba(' + col + ',' + (0.55 * tw) + ')';
+      ctx.fillStyle = 'rgba(' + col + ',' + (0.55 + 0.45 * tw) + ')';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (0.85 + 0.3 * tw), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* 指针光晕 */
+    if(pointer.x > -9000){
+      ctx.save();
+      ctx.shadowBlur = 26;
+      ctx.shadowColor = 'rgba(255,107,157,.85)';
+      ctx.fillStyle = 'rgba(255,214,232,.55)';
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* ---------- 主循环 ---------- */
   function loop(){
     t += 0.016;
     ctx.clearRect(0, 0, W, H);
+
+    if(mode === 'constellation'){
+      drawConstellation();
+      requestAnimationFrame(loop);
+      return;
+    }
 
     for(var i = 0; i < list.length; i++){
       var p = list[i];
@@ -908,6 +1166,13 @@ var Particles = (function(){
         p.x += p.vx + Math.sin(t * p.wob + p.phase) * 0.28;
         if(p.y < -70 || p.x < -90 || p.x > W + 90){ respawn(i); continue; }
         drawHeart(p);
+      }
+      else if(mode === 'sakura'){
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(t * p.wob + p.phase) * 0.62;
+        p.rot += p.vr;
+        if(p.y > H + 40 || p.x < -60 || p.x > W + 60){ respawn(i); continue; }
+        drawSakura(p);
       }
       else if(mode === 'snow'){
         p.y += p.vy;
@@ -930,7 +1195,12 @@ var Particles = (function(){
   }
   loop();
 
-  /* ---- 对外接口 ---- */
+  window.addEventListener('resize', function(){
+    resize();
+    rebuild();
+  });
+
+  /* ---------- 对外 ---------- */
   function heartSVG(color, op){
     return '<svg viewBox="0 0 100 100" width="100%" height="100%" opacity="' + (op || 1) + '">'
       + '<path d="M50 88 C20 68 6 52 6 36 C6 21 17 12 30 12 C39 12 46 17 50 24 C54 17 61 12 70 12 C83 12 94 21 94 36 C94 52 80 68 50 88 Z" fill="' + color + '"/></svg>';
@@ -995,19 +1265,52 @@ var Particles = (function(){
     }
   }
 
+  /* 樱花雨 */
+  function sakuraRain(count){
+    var n = count || 34;
+    for(var i = 0; i < n; i++){
+      (function(idx){
+        setTimeout(function(){
+          var el = document.createElement('div');
+          el.className = 'petal';
+          var size = 10 + Math.random() * 16;
+          el.style.left = (Math.random() * 100) + 'vw';
+          el.style.top = '0';
+          el.style.width = size + 'px';
+          el.style.height = (size * 1.3) + 'px';
+          el.style.animationDuration = (3.4 + Math.random() * 2.6) + 's';
+          el.style.opacity = '0.85';
+          el.innerHTML = '<svg viewBox="0 0 40 52" width="100%" height="100%">'
+            + '<path d="M20 2 C31 8 34 24 20 50 C6 24 9 8 20 2 Z" fill="' + (Math.random() < 0.3 ? '#ff96b9' : '#ffc4d6') + '"/>'
+            + '<path d="M20 8 L20 46" stroke="rgba(255,255,255,.5)" stroke-width="1"/>'
+            + '</svg>';
+          el.style.filter = 'drop-shadow(0 0 8px rgba(255,160,200,.7))';
+          document.body.appendChild(el);
+          setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 6400);
+        }, idx * 70);
+      })(i);
+    }
+  }
+
   function setMode(m){
     mode = m;
     rebuild();
   }
 
-  return { burst: burst, rain: rain, setMode: setMode, getMode: function(){ return mode; } };
+  return {
+    burst: burst,
+    rain: rain,
+    sakuraRain: sakuraRain,
+    setMode: setMode,
+    getMode: function(){ return mode; }
+  };
 })();
 
 var burstHearts = Particles.burst;
 var heartRain = Particles.rain;
 
 /* ============================================================
-   音效 + 背景音乐
+   音效
    ============================================================ */
 var Sound = (function(){
   var actx = null;
@@ -1021,10 +1324,10 @@ var Sound = (function(){
     return actx;
   }
 
-  function tone(freq, dur, type, gain, when){
+  function tone(freq, dur, type, gain){
     var c = ensure();
     if(!c) return;
-    var t0 = when === undefined ? c.currentTime : when;
+    var t0 = c.currentTime;
     var o = c.createOscillator();
     var g = c.createGain();
     o.type = type || 'sine';
@@ -1043,7 +1346,7 @@ var Sound = (function(){
     soft:  function(){ tone(660, 0.16, 'sine', 0.05); },
     pop:   function(){ tone(1200, 0.09, 'triangle', 0.07); },
     warm:  function(){ tone(440, 0.30, 'sine', 0.05); },
-    err:   function(){
+    err: function(){
       tone(200, 0.14, 'sawtooth', 0.05);
       setTimeout(function(){ tone(160, 0.18, 'sawtooth', 0.045); }, 90);
     },
@@ -1056,7 +1359,6 @@ var Sound = (function(){
       tone(880, 0.28, 'sine', 0.06);
       setTimeout(function(){ tone(1320, 0.34, 'sine', 0.045); }, 110);
     },
-    /* 打字机轻响 */
     type: function(){
       var f = 900 + Math.random() * 600;
       tone(f, 0.028, 'triangle', 0.013);
@@ -1065,24 +1367,25 @@ var Sound = (function(){
   };
 })();
 
-/* ---------- 背景音乐：WebAudio 合成钢琴循环 ---------- */
+/* ============================================================
+   背景音乐（WebAudio 合成钢琴）
+   ============================================================ */
 var Music = (function(){
-  var ctx = null, master = null, delay = null, fb = null;
+  var ctx = null, master = null, delay = null;
   var playing = false;
   var timer = null;
   var step = 0;
 
   var BPM = 60;
-  var stepDur = 60 / BPM / 2;   /* 八分音符 ≈ 0.5s */
+  var stepDur = 60 / BPM / 2;
 
-  /* 四个和弦，每和弦 8 个音（MIDI 音高） */
   var bars = [
-    [57, 60, 64, 69, 64, 60, 57, 60],  /* Am */
-    [53, 57, 60, 65, 60, 57, 53, 57],  /* F  */
-    [48, 52, 55, 60, 55, 52, 48, 52],  /* C  */
-    [55, 59, 62, 67, 62, 59, 55, 59]   /* G  */
+    [57, 60, 64, 69, 64, 60, 57, 60],
+    [53, 57, 60, 65, 60, 57, 53, 57],
+    [48, 52, 55, 60, 55, 52, 48, 52],
+    [55, 59, 62, 67, 62, 59, 55, 59]
   ];
-  var bass = [45, 41, 36, 43];         /* 低音根音 */
+  var bass = [45, 41, 36, 43];
 
   function m2f(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 
@@ -1095,10 +1398,9 @@ var Music = (function(){
     master.gain.value = 0.0;
     master.connect(ctx.destination);
 
-    /* 简易混响：反馈延迟 */
     delay = ctx.createDelay(1.0);
     delay.delayTime.value = 0.32;
-    fb = ctx.createGain();
+    var fb = ctx.createGain();
     fb.gain.value = 0.34;
     var wet = ctx.createGain();
     wet.gain.value = 0.42;
@@ -1111,7 +1413,6 @@ var Music = (function(){
     return true;
   }
 
-  /* 钢琴味单音 */
   function note(freq, when, dur, gain){
     if(!ctx) return;
     var o1 = ctx.createOscillator();
@@ -1152,18 +1453,11 @@ var Music = (function(){
     var bar = Math.floor(step / 8) % 4;
     var idx = step % 8;
     var now = ctx.currentTime + 0.06;
-
     var n = bars[bar][idx];
-    note(m2f(n), now, 1.05, 0.085);
 
-    /* 每小节开头加低音长音 */
-    if(idx === 0){
-      note(m2f(bass[bar]), now, 2.4, 0.055);
-    }
-    /* 第 4 拍补一个高八度点缀 */
-    if(idx === 4){
-      note(m2f(n + 12), now, 0.7, 0.028);
-    }
+    note(m2f(n), now, 1.05, 0.085);
+    if(idx === 0) note(m2f(bass[bar]), now, 2.4, 0.055);
+    if(idx === 4) note(m2f(n + 12), now, 0.7, 0.028);
 
     step++;
   }
@@ -1194,18 +1488,134 @@ var Music = (function(){
   }
 
   function toggle(){
-    if(playing) stop();
-    else start();
+    if(playing) stop(); else start();
     return playing;
   }
 
+  return { start: start, stop: stop, toggle: toggle, isPlaying: function(){ return playing; } };
+})();
+
+/* ============================================================
+   语音朗读（Web Speech API）
+   ============================================================ */
+var Speech = (function(){
+  var supported = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+  var utter = null;
+  var speaking = false;
+  var voice = null;
+
+  function pickVoice(){
+    if(!supported) return null;
+    var vs = window.speechSynthesis.getVoices() || [];
+    /* 优先中文女声 */
+    var prefer = ['zh-CN', 'zh_CN', 'zh-Hans', 'zh'];
+    for(var p = 0; p < prefer.length; p++){
+      for(var i = 0; i < vs.length; i++){
+        var lang = (vs[i].lang || '').replace('_', '-');
+        if(lang.indexOf(prefer[p]) === 0){
+          if(/female|女|Ting|Xiaoxiao|Yaoyao|Huihui|Mei/i.test(vs[i].name)) return vs[i];
+        }
+      }
+    }
+    /* 退而求其次：任意中文 */
+    for(var k = 0; k < vs.length; k++){
+      if((vs[k].lang || '').toLowerCase().indexOf('zh') === 0) return vs[k];
+    }
+    return null;
+  }
+
+  if(supported){
+    window.speechSynthesis.onvoiceschanged = function(){ voice = pickVoice(); };
+    voice = pickVoice();
+  }
+
+  function speak(text, onEnd){
+    if(!supported) return false;
+    stop();
+    var clean = String(text).replace(/\n+/g, '，').replace(/\s+/g, ' ').trim();
+    if(!clean) return false;
+
+    utter = new SpeechSynthesisUtterance(clean);
+    if(!voice) voice = pickVoice();
+    if(voice) utter.voice = voice;
+    utter.lang = 'zh-CN';
+    utter.rate = CONFIG.SPEECH_RATE;
+    utter.pitch = CONFIG.SPEECH_PITCH;
+    utter.volume = 1.0;
+
+    utter.onstart = function(){ speaking = true; if(onEnd) onEnd(true); };
+    utter.onend = function(){ speaking = false; if(onEnd) onEnd(false); };
+    utter.onerror = function(){ speaking = false; if(onEnd) onEnd(false); };
+
+    try{
+      window.speechSynthesis.speak(utter);
+      return true;
+    }catch(e){
+      speaking = false;
+      return false;
+    }
+  }
+
+  function stop(){
+    if(!supported) return;
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    speaking = false;
+  }
+
   return {
-    start: start,
+    speak: speak,
     stop: stop,
-    toggle: toggle,
-    isPlaying: function(){ return playing; }
+    isSpeaking: function(){ return speaking; },
+    supported: supported
   };
 })();
+
+/* 弹窗朗读按钮控制 */
+var currentSpeakText = '';
+
+function setSpeakText(txt){
+  currentSpeakText = txt || '';
+  var row = document.getElementById('speakRow');
+  var btn = document.getElementById('speakBtn');
+  var label = document.getElementById('speakLabel');
+  if(!row) return;
+
+  if(!currentSpeakText || !Speech.supported){
+    row.style.display = 'none';
+    return;
+  }
+  row.style.display = 'flex';
+  btn.classList.remove('playing');
+  label.textContent = '念给我听';
+}
+
+document.getElementById('speakBtn').addEventListener('click', function(){
+  var btn = this;
+  var label = document.getElementById('speakLabel');
+
+  if(Speech.isSpeaking()){
+    Speech.stop();
+    btn.classList.remove('playing');
+    label.textContent = '念给我听';
+    return;
+  }
+
+  Sound.soft();
+  var ok = Speech.speak(currentSpeakText, function(started){
+    if(started){
+      btn.classList.add('playing');
+      label.textContent = '正在念…';
+    }else{
+      btn.classList.remove('playing');
+      label.textContent = '念给我听';
+    }
+  });
+
+  if(!ok){
+    label.textContent = '这里念不了';
+    setTimeout(function(){ label.textContent = '念给我听'; }, 1600);
+  }
+});
 
 /* ============================================================
    场景管理
@@ -1214,6 +1624,7 @@ var currentScene = 's-lock';
 
 function goTo(id){
   Sound.click();
+  Speech.stop();
   var from = document.getElementById(currentScene);
   var to = document.getElementById(id);
   if(from) from.classList.remove('active');
@@ -1264,7 +1675,7 @@ function lockKey(k){
 }
 
 function checkLock(){
-  if(lockInput === CONFIG.PASSWORD){
+  if(lockInput === getPassword()){
     Sound.ok();
     burstHearts(36, window.innerWidth / 2, window.innerHeight / 2);
     if(CONFIG.MUSIC_ON) Music.start();
@@ -1287,14 +1698,12 @@ document.querySelector('.keypad').addEventListener('click', function(e){
   lockKey(b.getAttribute('data-k'));
 });
 
-/* 键盘输入 */
 document.addEventListener('keydown', function(e){
   if(currentScene !== 's-lock') return;
   if(/^[0-9]$/.test(e.key)) lockKey(e.key);
   else if(e.key === 'Backspace') lockKey('del');
 });
 
-/* 提示 */
 document.getElementById('lockTip').addEventListener('click', function(){
   var el = document.getElementById('lockReveal');
   el.textContent = CONFIG.PASSWORD_HINT;
@@ -1339,7 +1748,7 @@ function playMono(){
   });
 }
 
-/* 通用打字机（带打字音效） */
+/* 通用打字机 */
 function typeText(el, text, speed, done, noSound){
   el.innerHTML = '';
   var i = 0;
@@ -1356,7 +1765,6 @@ function typeText(el, text, speed, done, noSound){
     var ch = text.charAt(i);
     caret.insertAdjacentText('beforebegin', ch);
 
-    /* 打字音效：非空白字符，每 2 个响一次，避免太吵 */
     if(!noSound && ch !== ' ' && ch !== '\n' && i % 2 === 0){
       Sound.type();
     }
@@ -1389,8 +1797,6 @@ function startCountdown(){
   cdTimer = setInterval(tickCountdown, 1000);
 }
 
-function pad(n){ return n < 10 ? '0' + n : '' + n; }
-
 function tickCountdown(){
   var now = new Date().getTime();
   var diff = cdTarget.getTime() - now;
@@ -1411,10 +1817,10 @@ function tickCountdown(){
   var m = Math.floor((diff % 3600000) / 60000);
   var s = Math.floor((diff % 60000) / 1000);
 
-  setNum(document.getElementById('cdD'), pad(d));
-  setNum(document.getElementById('cdH'), pad(h));
-  setNum(document.getElementById('cdM'), pad(m));
-  setNum(document.getElementById('cdS'), pad(s));
+  setNum(document.getElementById('cdD'), pad2(d));
+  setNum(document.getElementById('cdH'), pad2(h));
+  setNum(document.getElementById('cdM'), pad2(m));
+  setNum(document.getElementById('cdS'), pad2(s));
 }
 
 function setNum(el, val){
@@ -1439,6 +1845,7 @@ var heartCount = 0;
 function onHome(){
   Sound.warm();
   burstHearts(18);
+  startStay();
 }
 
 document.getElementById('grid').addEventListener('click', function(e){
@@ -1462,11 +1869,13 @@ var mBody = document.getElementById('mBody');
 var mExtra = document.getElementById('mExtra');
 
 function openModal(title, body, extraHTML, big){
+  Speech.stop();
   mTitle.textContent = title;
   mBody.className = 'm-body' + (big ? ' big' : '');
   mBody.style.cssText = '';
   mBody.innerHTML = '';
   mExtra.innerHTML = extraHTML || '';
+  setSpeakText('');
   modal.classList.add('open');
   modal.querySelector('.modal-box').scrollTop = 0;
   return mBody;
@@ -1474,6 +1883,7 @@ function openModal(title, body, extraHTML, big){
 
 function closeModal(){
   Sound.soft();
+  Speech.stop();
   modal.classList.remove('open');
 }
 
@@ -1538,15 +1948,16 @@ function pickWord(){
    ============================================================ */
 function openModule(name){
   switch(name){
-    case 'words':    modWords();    break;
-    case 'days':     modDays();     break;
-    case 'progress': modProgress(); break;
-    case 'beat':     modBeat();     break;
-    case 'wish':     modWish();     break;
-    case 'hug':      modHug();      break;
-    case 'letter':   modLetter();   break;
-    case 'timeline': modTimeline(); break;
-    case 'secret':   modSecret();   break;
+    case 'words':         modWords();         break;
+    case 'days':          modDays();          break;
+    case 'progress':      modProgress();      break;
+    case 'beat':          modBeat();          break;
+    case 'wish':          modWish();          break;
+    case 'hug':           modHug();           break;
+    case 'letter':        modLetter();        break;
+    case 'timeline':      modTimeline();      break;
+    case 'constellation': modConstellation(); break;
+    case 'secret':        modSecret();        break;
   }
 }
 
@@ -1555,6 +1966,7 @@ function modWords(){
   var txt = pickWord();
   var body = openModal('说给你听', '', '', false);
   typeText(body, txt, 42);
+  setSpeakText(txt);
   Sound.soft();
 }
 
@@ -1597,6 +2009,7 @@ function modDays(){
       + minutes.toLocaleString() + ' 分钟<br>'
       + '每一分钟，都算数。'
       + '</div>';
+    setSpeakText('我们已经认识' + days + '天了。每一分钟，都算数。');
     burstHearts(14);
   };
 }
@@ -1649,10 +2062,10 @@ function modProgress(){
       + '</div>';
 
     setTimeout(function(){
-      document.getElementById('pgFill').style.width = pct.toFixed(1) + '%';
+      var f = document.getElementById('pgFill');
+      if(f) f.style.width = pct.toFixed(1) + '%';
     }, 60);
 
-    /* 数字滚动 */
     var cur = 0;
     var target = pct;
     var pctEl = document.getElementById('pgPct');
@@ -1668,6 +2081,7 @@ function modProgress(){
       + (leftDays > 0 ? '还剩 ' + leftDays + ' 天' : '已经到了')
       + '<br><br><span style="color:#ffb3cd">不急，慢慢走。</span>';
 
+    setSpeakText('走到' + pct.toFixed(0) + '个百分点了。不急，慢慢走。');
     burstHearts(16);
   };
 }
@@ -1717,6 +2131,7 @@ function modBeat(){
         mBody.innerHTML = '<div style="text-align:center;font-size:15px;line-height:2.2">'
           + '你的心跳有点快。<br>我的也是。</div>';
         val.textContent = best;
+        setSpeakText('你的心跳有点快。我的也是。');
         burstHearts(24);
       }, 400);
     }
@@ -1760,6 +2175,7 @@ function modWish(){
     setTimeout(function(){
       burstHearts(20);
       openModal('你的愿望', '「' + v + '」\n\n收到了。\n我会替你记着。', '', false);
+      setSpeakText('你的愿望，' + v + '。收到了，我会替你记着。');
     }, 900);
   };
 }
@@ -1785,6 +2201,7 @@ function modHug(){
         body.style.whiteSpace = 'pre-wrap';
         body.innerHTML = '抱到了。\n\n虽然隔着一块屏幕，\n但我这边，是热的。';
         mTitle.textContent = '抱到了';
+        setSpeakText('抱到了。虽然隔着一块屏幕，但我这边，是热的。');
       }, 500);
       return;
     }
@@ -1798,7 +2215,7 @@ function modHug(){
   step();
 }
 
-/* ---------- 一封信 ---------- */
+/* ---------- 一封信（信纸纹理） ---------- */
 var LETTER = "写给看到这里的你：\n\n"
   + "我不知道这封信该怎么开头。\n"
   + "试了好几次，都觉得不像我。\n\n"
@@ -1827,12 +2244,20 @@ var LETTER = "写给看到这里的你：\n\n"
   + "写完了。";
 
 function modLetter(){
-  var body = openModal('一封信', '', '', false);
-  body.style.textAlign = 'left';
-  body.style.whiteSpace = 'pre-wrap';
-  body.style.fontSize = '14.5px';
-  body.style.lineHeight = '2.15';
-  typeText(body, LETTER, 26);
+  var body = openModal('一封信', '', '<div class="paper" id="paperBox"></div>', false);
+  /* 把打字目标放进信纸容器 */
+  var paper = document.getElementById('paperBox');
+  var inner = document.createElement('div');
+  inner.className = 'm-body';
+  inner.style.textAlign = 'left';
+  inner.style.whiteSpace = 'pre-wrap';
+  inner.style.fontSize = '14.5px';
+  inner.style.lineHeight = '2.15';
+  paper.appendChild(inner);
+  mBody.style.display = 'none';
+
+  typeText(inner, LETTER, 26);
+  setSpeakText(LETTER);
   Sound.soft();
 }
 
@@ -1922,8 +2347,56 @@ function renderTimeline(){
   }
 }
 
-function escapeHTML(s){
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/* ---------- 我们的星座 ---------- */
+var CONSTELLATION_WORDS = [
+  "天上本来没有这些线。\n是我们把它们连起来的。",
+  "两颗星本来离得很远。\n现在中间有了一条线。",
+  "你看，它们连起来像什么？\n我看了很久，觉得像两个字。",
+  "星星不会说话。\n但它一直在那儿。\n我也一直在。",
+  "有些距离，看起来很远。\n其实一伸手，就连上了。",
+  "我数过天上的星。\n数到一半就乱了，\n因为想起了你。"
+];
+
+var constellationIdx = 0;
+
+function modConstellation(){
+  var body = openModal('我们的星座', '', '', false);
+  body.style.fontSize = '15px';
+  body.style.lineHeight = '2.3';
+
+  var words = CONSTELLATION_WORDS[constellationIdx % CONSTELLATION_WORDS.length];
+  constellationIdx++;
+
+  typeText(body, words, 44, function(){
+    setSpeakText(words);
+  });
+
+  /* 顺便切到星座主题，让她看到连线 */
+  if(Particles.getMode() !== 'constellation'){
+    Particles.setMode('constellation');
+    themeIdx = CONFIG.THEMES.indexOf('constellation');
+    document.getElementById('btnTheme').textContent = THEME_ICON['constellation'];
+  }
+
+  /* 点亮一圈星 */
+  for(var i = 0; i < 18; i++){
+    (function(idx){
+      setTimeout(function(){
+        var el = document.createElement('div');
+        el.className = 'star';
+        var size = 6 + Math.random() * 14;
+        el.style.left = (8 + Math.random() * 84) + 'vw';
+        el.style.top = (18 + Math.random() * 64) + 'vh';
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%">'
+          + '<circle cx="50" cy="50" r="40" fill="' + (Math.random() < 0.4 ? '#ffd89b' : '#ffb6d4') + '"/></svg>';
+        el.style.filter = 'drop-shadow(0 0 12px rgba(255,182,212,.9))';
+        document.body.appendChild(el);
+        setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 3000);
+      }, idx * 100);
+    })(i);
+  }
 }
 
 /* ---------- 秘密 ---------- */
@@ -1968,6 +2441,7 @@ function revealSecret(){
     + "你懂的。";
 
   typeText(body, txt, 40, function(){
+    setSpeakText(txt);
     setTimeout(function(){ burstHearts(30); }, 400);
   });
 }
@@ -1991,16 +2465,15 @@ btnMusic.addEventListener('click', function(){
   Sound.reset();
   var on = Music.toggle();
   btnMusic.classList.toggle('off', !on);
-  btnMusic.textContent = on ? '♪' : '♪';
   Sound.soft();
 });
 
 /* ============================================================
-   主题切换
+   主题切换（五种）
    ============================================================ */
 var btnTheme = document.getElementById('btnTheme');
 var themeIdx = 0;
-var THEME_ICON = { heart: '♥', snow: '❄', firefly: '✦' };
+var THEME_ICON = { heart: '♥', sakura: '🌸', snow: '❄', firefly: '✦', constellation: '✧' };
 
 btnTheme.textContent = THEME_ICON[CONFIG.THEMES[0]];
 
@@ -2009,8 +2482,11 @@ btnTheme.addEventListener('click', function(){
   themeIdx = (themeIdx + 1) % CONFIG.THEMES.length;
   var m = CONFIG.THEMES[themeIdx];
   Particles.setMode(m);
-  btnTheme.textContent = THEME_ICON[m];
+  btnTheme.textContent = THEME_ICON[m] || '♥';
   Sound.soft();
+
+  /* 切到樱花时来一场樱花雨 */
+  if(m === 'sakura') Particles.sakuraRain(28);
 });
 
 /* ============================================================
@@ -2046,8 +2522,8 @@ btnTheme.addEventListener('click', function(){
 
   function down(e){
     if(egg.classList.contains('show')) return;
-    /* 输入框里长按不触发 */
     if(e.target.tagName === 'INPUT') return;
+    if(e.target.closest && e.target.closest('.keypad')) return;
     holding = true;
     fired = false;
     startAt = Date.now();
@@ -2076,12 +2552,14 @@ btnTheme.addEventListener('click', function(){
     burstHearts(60);
 
     typeText(eggTxt, CONFIG.EGG_TEXT, 70, function(){
+      setSpeakText(CONFIG.EGG_TEXT);
       setTimeout(function(){ burstHearts(24); }, 300);
     });
   }
 
   window.hideEgg = function(){
     egg.classList.remove('show');
+    Speech.stop();
     Sound.soft();
   };
 })();
@@ -2107,6 +2585,10 @@ document.addEventListener('keydown', function(e){
     heartRain(26);
     Sound.chime();
   }
+  if(e.key === 'k' || e.key === 'K'){
+    Particles.sakuraRain(30);
+    Sound.soft();
+  }
 });
 
 /* ============================================================
@@ -2114,8 +2596,8 @@ document.addEventListener('keydown', function(e){
    ============================================================ */
 console.log('%c只给你一个人', 'color:#ff6b9d;font-size:20px;font-weight:bold;text-shadow:0 0 20px #ff6b9d');
 console.log('%c如果看到了这行字，说明你翻开了它。', 'color:#ffd6e8;font-size:13px');
-console.log('%c按 L 键有惊喜。长按屏幕 5 秒，还有一句。', 'color:#9b8aa8;font-size:12px');
-console.log('%c密码在代码第 4 行附近（CONFIG.PASSWORD）。', 'color:#5c4c68;font-size:11px');
+console.log('%c按 L 爱心雨 / K 樱花雨 / 长按 5 秒有句话。', 'color:#9b8aa8;font-size:12px');
+console.log('%c密码 = 今天的月和日，四位数。', 'color:#5c4c68;font-size:11px');
 </script>
 </body>
 </html>
