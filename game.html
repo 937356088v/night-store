@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b12">
+<title>凌晨三点，便利店</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#080b12;color:#e8e2d5;
+font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;overflow:hidden}
+#rain{position:fixed;inset:0;z-index:0;opacity:.30}
+#glow{position:fixed;inset:0;z-index:1;pointer-events:none;
+background:
+radial-gradient(ellipse 65% 45% at 50% -5%,rgba(255,186,88,.11),transparent 70%),
+radial-gradient(ellipse 90% 60% at 50% 105%,rgba(52,84,150,.13),transparent 72%)}
+#app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;
+max-width:660px;margin:0 auto;padding:20px 24px 24px}
+header{flex:0 0 auto;text-align:center;padding-bottom:16px;
+border-bottom:1px solid rgba(232,226,213,.075)}
+.clock{font-size:12.5px;letter-spacing:.42em;color:#7d879b;
+font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:9px;text-indent:.42em}
+.title{font-size:14px;letter-spacing:.52em;color:#c3b183;text-indent:.52em}
+#text{flex:1 1 auto;overflow-y:auto;padding:28px 2px 8px;
+font-size:16.5px;line-height:2.1;letter-spacing:.015em;color:#ded7c8;
+-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#text::-webkit-scrollbar{width:0}
+#text p{margin-bottom:1.05em}
+#text p:last-child{margin-bottom:0}
+.caret{display:inline-block;width:1.5px;height:.95em;background:#e8c98a;
+vertical-align:-1px;margin-left:2px;animation:bl 1.05s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#choices{flex:0 0 auto;padding-top:16px;display:flex;flex-direction:column;gap:9px}
+.choice{padding:13px 18px;border:1px solid rgba(195,177,131,.20);border-radius:3px;
+background:rgba(255,255,255,.012);color:#d4ccba;font-size:15px;line-height:1.65;
+font-family:inherit;text-align:left;cursor:pointer;letter-spacing:.02em;
+transition:background .3s,border-color .3s,padding-left .3s,color .3s}
+.choice:active{background:rgba(232,201,138,.10);border-color:rgba(232,201,138,.5);color:#f0e6cf}
+@media(hover:hover){
+.choice:hover{background:rgba(232,201,138,.07);border-color:rgba(232,201,138,.42);
+padding-left:23px;color:#efe5ce}}
+.endwrap{text-align:center;padding:8px 0 4px}
+.endwrap .sub{font-size:13px;color:#7d879b;letter-spacing:.34em;
+margin-bottom:26px;text-indent:.34em}
+.again{padding:13px 42px;border:1px solid rgba(232,201,138,.38);background:transparent;
+color:#e8c98a;font-family:inherit;font-size:14px;letter-spacing:.3em;text-indent:.3em;
+border-radius:999px;cursor:pointer;transition:.3s}
+.again:active{background:rgba(232,201,138,.14)}
+.hint{position:fixed;bottom:8px;left:0;right:0;text-align:center;
+font-size:10.5px;color:#3f4657;letter-spacing:.3em;z-index:3;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div id="glow"></div>
+<div id="app">
+  <header>
+    <div class="clock" id="clock">02:47</div>
+    <div class="title">凌晨三点，便利店</div>
+  </header>
+  <section id="text"></section>
+  <nav id="choices"></nav>
+</div>
+<div class="hint" id="hint">轻触文字可跳过</div>
+
+<script>
+/* ========== 雨 ========== */
+(function(){
+  var c=document.getElementById('rain'),x=c.getContext('2d'),drops=[];
+  function rs(){
+    c.width=innerWidth;c.height=innerHeight;drops=[];
+    var n=Math.min(110,Math.floor(innerWidth/4));
+    for(var i=0;i<n;i++)drops.push({
+      x:Math.random()*c.width,y:Math.random()*c.height,
+      l:8+Math.random()*16,v:5+Math.random()*7,
+      a:.10+Math.random()*.22
+    });
+  }
+  rs();addEventListener('resize',rs);
+  (function loop(){
+    x.clearRect(0,0,c.width,c.height);
+    for(var i=0;i<drops.length;i++){
+      var d=drops[i];
+      x.strokeStyle='rgba(180,205,240,'+d.a+')';
+      x.lineWidth=1;
+      x.beginPath();x.moveTo(d.x,d.y);x.lineTo(d.x-1,d.y+d.l);x.stroke();
+      d.y+=d.v;d.x-=.7;
+      if(d.y>c.height){d.y=-d.l;d.x=Math.random()*c.width;}
+      if(d.x<-10)d.x=c.width+10;
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* ========== 剧本 ========== */
+var S={
+start:{time:"02:47",t:
+"凌晨两点四十七分。\n\n雨从下午三点下到现在，没有停的意思。\n\n玻璃门外的世界被水汽糊成一片，红绿灯化开成三团模糊的光。你在收银台后面，把过期饭团一个个挑出来，扔进垃圾桶。\n\n这是你在这家便利店上夜班的第四个月。\n\n大部分时候，这个点只有三种人：喝多了走不动的、加班到失神的、睡不着出来游荡的。\n\n风铃响了一声。",
+c:[{t:"抬起头。",v:0,n:"s1"}]},
+
+s1:{time:"02:51",t:
+"她带进来一小片雨。\n\n头发湿了半边，白衬衫的肩头贴在皮肤上。手里捏着一把伞——伞骨断了两根，像折了翅膀的鸟。\n\n她没看你，径直走到关东煮那边，站着。\n\n站了很久。\n\n你注意到她的手指在轻轻发抖。可能是冷的。",
+c:[
+{t:"\"纸巾在右边那个盒子里。\"",v:1,n:"a1"},
+{t:"抽一条干毛巾，放在她手边的台面上。",v:2,n:"a2"},
+{t:"没说话，等她先开口。",v:0,n:"a3"}]},
+
+a1:{time:"02:53",t:
+"她回头，愣了一下，才顺着你手指的方向看到那个盒子。\n\n\"……谢谢。\"\n\n声音很轻，像怕吵到谁。\n\n她抽了两张，先擦手，再擦头发。动作很慢。",
+c:[{t:"（继续）",v:0,n:"s2"}]},
+
+a2:{time:"02:53",t:
+"你把毛巾放在台面上，没说话，转身继续整理货架。\n\n过了几秒，你听见她拿起了毛巾。\n\n\"……谢谢。\"\n\n你回头看了一眼。她的眼睛是那种哭过之后的红，但她没哭。\n\n她只是很认真地把毛巾叠好，放在一边。",
+c:[{t:"（继续）",v:0,n:"s2"}]},
+
+a3:{time:"02:53",t:
+"你没说话。\n\n她也没说话。\n\n关东煮的锅在咕嘟咕嘟地响，冷柜的压缩机在嗡。这些声音在这个点显得特别大。\n\n最后是她先开的口。\n\n\"……纸巾在哪？\"",
+c:[{t:"\"右边第二个盒子。\"",v:1,n:"s2"}]},
+
+s2:{time:"03:04",t:
+"她拿了一串萝卜，一个鸡蛋。\n\n走过来，把东西放在收银台上，然后开始翻包。\n\n翻了很久。\n\n\"一共十二块五。\"\n\n她的手停住了。\n\n\"……我手机没电了。\"她说，\"现金……好像只有十块。\"",
+c:[
+{t:"\"差的两块五我垫着，下次还我。\"",v:2,n:"b1"},
+{t:"\"这顿算我的。\"",v:2,n:"b2"},
+{t:"\"要不萝卜放回去，鸡蛋留着？\"",v:1,n:"b3"}]},
+
+b1:{time:"03:06",t:
+"她看了你一眼。那种在确认你是不是认真的眼神。\n\n\"……我下次一定还。\"\n\n\"嗯。\"\n\n她低头掏出一张皱巴巴的十块，推过来。手指在台面上停了一下才收回去。",
+c:[{t:"（继续）",v:0,n:"s3"}]},
+
+b2:{time:"03:06",t:
+"\"不用了。\"你说。\n\n\"那怎么行。\"\n\n\"你下次来再给。\"\n\n她盯着你看了两秒，忽然笑了一下——很浅，但是真的。\n\n\"行。\"\n\n她把十块钱收回去，折好，塞进包里。",
+c:[{t:"（继续）",v:0,n:"s3"}]},
+
+b3:{time:"03:06",t:
+"她愣了一下，低头看了看手里的萝卜。\n\n\"……行。\"\n\n把萝卜放了回去。\n\n\"那鸡蛋我请你。\"你说。\n\n她抬头，眼睛睁大了一点。\n\n\"为什么？\"\n\n\"太瘦了。\"",
+c:[{t:"（继续）",v:0,n:"s3"}]},
+
+s3:{time:"03:19",t:
+"她捧着那杯关东煮，在靠窗的高脚凳上坐下。\n\n店里只有你们两个人。\n\n\"你也坐一下吧。\"她忽然说，\"站着上班很累吧。\"",
+c:[
+{t:"\"规定不让坐。\"",v:1,n:"c1"},
+{t:"搬了张凳子，坐到收银台边上。",v:1,n:"c2"},
+{t:"\"你陪我聊会儿天，我就不算坐着了。\"",v:2,n:"c3"}]},
+
+c1:{time:"03:21",t:
+"\"哦。\"她点点头，很认真地说，\"那我坐着，替你坐。\"\n\n你没忍住笑了一声。\n\n她也笑了。\n\n雨在玻璃上淌，一道一道的。",
+c:[{t:"（继续）",v:0,n:"s4"}]},
+
+c2:{time:"03:21",t:
+"你搬了张凳子，在收银台边上坐下。\n\n两个人隔着两米，谁也不说话。\n\n雨在敲玻璃。\n\n过了很久，她说：\"这样挺好的。\"\n\n\"哪样？\"\n\n\"就这样。\"",
+c:[{t:"（继续）",v:0,n:"s4"}]},
+
+c3:{time:"03:21",t:
+"她愣了一下，然后真的开始笑，笑得肩膀在抖。\n\n\"你这人。\"\n\n\"我怎么了。\"\n\n\"没什么。\"她低头喝了一口汤，\"挺好的。\"\n\n她没再看你，但你看见她嘴角一直没放下来。",
+c:[{t:"（继续）",v:0,n:"s4"}]},
+
+s4:{time:"03:38",t:
+"\"你为什么上夜班？\"她问。\n\n问题来得有点突然。\n\n\"随便问问。\"她补了一句，\"不方便说就算了。\"",
+c:[
+{t:"\"白天睡不着。\"",v:1,n:"d1"},
+{t:"\"钱多一点。\"",v:1,n:"d2"},
+{t:"\"晚上会遇到一些有意思的人。\"",v:2,n:"d3"}]},
+
+d1:{time:"03:40",t:
+"\"哦。\"她点头，\"失眠？\"\n\n\"算是吧。\"\n\n\"我也是。\"她说，\"不过我是被甲方逼的。\"\n\n\"那不一样。\"\n\n\"哪儿不一样。\"\n\n\"你是被人吵得睡不着，我是自己睡不着。\"你想了想，\"还是你惨一点。\"\n\n她笑出声。",
+c:[{t:"（继续）",v:0,n:"s5"}]},
+
+d2:{time:"03:40",t:
+"\"实在。\"她说。\n\n\"生活所迫。\"\n\n\"谁不是呢。\"\n\n她把鸡蛋剥了一半，忽然停下来。\n\n\"我有时候觉得，人要是能像关东煮一样就好了。\"\n\n\"怎么说。\"\n\n\"一直在那儿，一直热着，谁来都能捞。\"\n\n\"那也太累了。\"\n\n她想了想，点头：\"也是。\"",
+c:[{t:"（继续）",v:0,n:"s5"}]},
+
+d3:{time:"03:40",t:
+"她抬起眼。\n\n\"比如？\"\n\n\"比如现在。\"\n\n她低下头去戳那颗鸡蛋，戳了两下，没戳动。\n\n耳朵有点红。\n\n\"……你这人真是。\"\n\n\"我又怎么了。\"\n\n\"没什么。\"她说，\"专心干活。\"",
+c:[{t:"（继续）",v:0,n:"s5"}]},
+
+s5:{time:"03:52",t:
+"\"我在做设计。\"她说，\"今天甲方第七次跟我说，'再改一版，感觉不对'。\"\n\n\"我感觉不对。\"她重复了一遍，笑了一下，\"我感觉挺对的。\"\n\n外面的雨忽然大了一阵，砸在玻璃上，像有人在敲门。\n\n她看了一眼窗外，又看了一眼手里那把断了骨的伞。\n\n\"伞坏了。\"她说得很平静，像在说别人的事。",
+c:[
+{t:"\"我这有把伞，你拿着。\"",v:2,n:"e1"},
+{t:"\"等雨停吧，反正也不急。\"",v:1,n:"e2"},
+{t:"\"我送你回去。\"",v:3,n:"e3"}]},
+
+e1:{time:"03:56",t:
+"\"那你怎么办？\"\n\n\"我六点下班，那时候雨该停了。\"\n\n她看了你一会儿，接过伞。\n\n\"谢谢。\"\n\n\"不客气。\"\n\n她撑开试了试，又合上，抱在怀里。",
+c:[{t:"（继续）",v:0,n:"END"}]},
+
+e2:{time:"03:56",t:
+"\"也是。\"她把伞放到一边。\n\n两个人一起看着窗外。\n\n雨没有要停的意思。\n\n但谁也没提走。\n\n关东煮的锅还在咕嘟咕嘟地响。她又拿了一串鱼丸，慢慢地吃。",
+c:[{t:"（继续）",v:0,n:"END"}]},
+
+e3:{time:"03:56",t:
+"她愣了一下。\n\n\"你不上班？\"\n\n\"还有三个小时。\"你已经在解围裙了，\"够走一趟。\"\n\n她张了张嘴，最后什么也没说。\n\n只是把手里那把断骨的伞，轻轻放在了台面上。\n\n\"那走吧。\"",
+c:[{t:"（继续）",v:0,n:"END"}]},
+
+/* ===== 结局 ===== */
+END_A:{time:"04:07",t:
+"凌晨四点零七分。\n\n雨小了，变成很细的那种，落在身上几乎感觉不到。\n\n你们走出便利店。风铃在身后响了一声。\n\n\"我到了。\"她在路口停下，\"前面那栋。\"\n\n\"嗯。\"\n\n\"伞我明天还你。\"\n\n\"不急。\"\n\n她走了两步，回过头。\n\n\"喂。\"\n\n\"嗯？\"\n\n\"下次我请你吃关东煮。\"\n\n\"几点？\"\n\n\"凌晨三点。\"\n\n她转身走进那片将亮未亮的天色里。\n\n你站在原地，忽然发现自己一直在笑。\n\n天快亮了。",end:1},
+
+END_B:{time:"04:07",t:
+"凌晨四点零七分。\n\n她走了。撑着你那把伞，走进雨里，没有回头。\n\n你继续擦柜台。\n\n擦到第三格的时候，发现台面上有一张纸巾。\n\n上面用圆珠笔写着一串号码。\n\n下面一行小字：\n\n\"下次还你钱。\"\n\n你把它折好，放进工牌后面的夹层。\n\n窗外，天边泛出一点灰白。",end:1},
+
+END_C:{time:"04:07",t:
+"她道了谢，撑着你那把伞走进雨里。\n\n三天后，你上班，发现关东煮锅边靠着一把新伞。\n\n黑色的，很普通的那种。\n\n伞柄上贴了一张便利贴：\n\n\"还你的。这次伞骨没断。\"\n\n你把伞收进柜台下面的抽屉。\n\n那天夜里，风铃响的时候，你下意识抬了头。\n\n是她。",end:1}
+};
+
+/* ========== 引擎 ========== */
+var score=0, cur=null, timer=null, typing=false, skipFlag=false;
+var elText=document.getElementById('text'),
+    elChoice=document.getElementById('choices'),
+    elClock=document.getElementById('clock'),
+    elHint=document.getElementById('hint');
+
+function typeOut(str,done){
+  elText.innerHTML='';
+  typing=true;skipFlag=false;
+  var i=0;
+  clearTimeout(timer);
+  function step(){
+    if(skipFlag){
+      elText.innerHTML=toHTML(str)+'<span class="caret"></span>';
+      typing=false;scrollBottom();
+      if(done)done();
+      return;
+    }
+    i+=1;
+    elText.innerHTML=toHTML(str.slice(0,i))+'<span class="caret"></span>';
+    scrollBottom();
+    if(i>=str.length){
+      typing=false;
+      if(done)done();
+      return;
+    }
+    var ch=str.charAt(i-1);
+    var sp=(ch==='。'||ch==='？'||ch==='！')?105:(ch==='\n'?55:26);
+    timer=setTimeout(step,sp);
+  }
+  step();
+}
+function toHTML(s){
+  var h='',lines=s.split('\n');
+  for(var i=0;i<lines.length;i++){
+    if(i>0)h+='<br>';
+    if(lines[i].length===0)h+='<br>';
+    else h+=escapeH(lines[i]);
+  }
+  return h;
+}
+function escapeH(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function scrollBottom(){elText.scrollTop=elText.scrollHeight;}
+
+function render(id){
+  if(id==='END'){
+    var target = score>=9 ? 'END_A' : (score>=7 ? 'END_B' : 'END_C');
+    id = target;
+  }
+  cur=id;
+  var sc=S[id];
+  if(sc.time)elClock.textContent=sc.time;
+  elChoice.innerHTML='';
+  elHint.style.display='block';
+  typeOut(sc.t,function(){
+    elHint.style.display='none';
+    buildChoices(sc);
+  });
+}
+
+function buildChoices(sc){
+  if(sc.end){
+    finish();
+    return;
+  }
+  elChoice.innerHTML='';
+  (sc.c||[]).forEach(function(o){
+    var b=document.createElement('button');
+    b.className='choice';
+    b.textContent=o.t;
+    b.onclick=function(e){
+      e.stopPropagation();
+      score+=o.v;
+      elChoice.innerHTML='';
+      render(o.n);
+    };
+    elChoice.appendChild(b);
+  });
+}
+
+function finish(){
+  elChoice.innerHTML='';
+  var w=document.createElement('div');
+  w.className='endwrap';
+  var s=document.createElement('div');
+  s.className='sub';
+  s.textContent='——  完  ——';
+  var b=document.createElement('button');
+  b.className='again';
+  b.textContent='再走一次';
+  b.onclick=function(e){
+    e.stopPropagation();
+    score=0;
+    render('start');
+  };
+  w.appendChild(s);w.appendChild(b);
+  elChoice.appendChild(w);
+}
+
+/* 点击跳过 */
+document.addEventListener('click',function(){
+  if(typing)skipFlag=true;
+});
+
+/* 启动 */
+render('start');
+</script>
+</body>
+</html>
