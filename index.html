@@ -7,7 +7,7 @@
 <title>只给你一个人</title>
 <style>
 /* ============================================================
-   0. RESET & BASE
+   0. 基础
    ============================================================ */
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -16,40 +16,57 @@
   --pink-pale:#ffd6e8;
   --gold:#ffd89b;
   --deep:#0a0512;
-  --deep2:#1a0b1f;
   --text:#f3e9f2;
   --muted:#9b8aa8;
 }
 html,body{
-  height:100%;overflow:hidden;background:var(--deep);
-  color:var(--text);
+  height:100%;overflow:hidden;background:var(--deep);color:var(--text);
   font-family:"Songti SC","STSong","Noto Serif SC",Georgia,serif;
   -webkit-font-smoothing:antialiased;
 }
-body{position:relative}
 canvas{display:block}
 
 /* ============================================================
-   1. 背景层
+   1. 背景
    ============================================================ */
-#bg-hearts{
-  position:fixed;inset:0;z-index:0;
-  pointer-events:none;
-}
+#bg-particles{position:fixed;inset:0;z-index:0;pointer-events:none}
 #bg-glow{
   position:fixed;inset:0;z-index:1;pointer-events:none;
   background:
-    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(255,107,157,.16),transparent 65%),
-    radial-gradient(ellipse 90% 60% at 50% 110%,rgba(120,60,180,.16),transparent 70%),
-    radial-gradient(circle at 15% 85%,rgba(255,216,155,.06),transparent 45%);
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(255,107,157,.15),transparent 65%),
+    radial-gradient(ellipse 90% 60% at 50% 110%,rgba(120,60,180,.15),transparent 70%),
+    radial-gradient(circle at 15% 85%,rgba(255,216,155,.05),transparent 45%);
 }
 #vignette{
   position:fixed;inset:0;z-index:2;pointer-events:none;
-  background:radial-gradient(ellipse at center,transparent 40%,rgba(5,2,10,.55) 100%);
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(5,2,10,.6) 100%);
 }
 
 /* ============================================================
-   2. 场景容器
+   2. 右上控制栏
+   ============================================================ */
+#ctrl{
+  position:fixed;top:14px;right:14px;z-index:70;
+  display:flex;gap:8px;
+}
+.cbtn{
+  width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,107,157,.22);
+  border-radius:50%;
+  background:rgba(20,8,26,.6);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:var(--pink-soft);
+  font-size:15px;cursor:pointer;
+  transition:.3s;
+  font-family:inherit;
+}
+.cbtn:hover{border-color:rgba(255,107,157,.7);background:rgba(255,107,157,.16);color:#fff}
+.cbtn:active{transform:scale(.9)}
+.cbtn.off{opacity:.4}
+
+/* ============================================================
+   3. 场景
    ============================================================ */
 .scene{
   position:fixed;inset:0;z-index:10;
@@ -58,11 +75,14 @@ canvas{display:block}
   padding:32px 26px;
   opacity:0;visibility:hidden;
   transition:opacity .9s ease,visibility .9s;
+  overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;
 }
+.scene::-webkit-scrollbar{width:0}
 .scene.active{opacity:1;visibility:visible}
 
 /* ============================================================
-   3. 通用按钮
+   4. 通用按钮
    ============================================================ */
 .btn{
   position:relative;
@@ -72,53 +92,118 @@ canvas{display:block}
   border-radius:999px;
   background:rgba(255,107,157,.06);
   color:var(--pink-pale);
-  font-family:inherit;font-size:15px;letter-spacing:.22em;
-  text-indent:.22em;
-  cursor:pointer;
+  font-family:inherit;font-size:15px;letter-spacing:.22em;text-indent:.22em;
+  cursor:pointer;overflow:hidden;
   transition:all .4s cubic-bezier(.22,1,.36,1);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-  overflow:hidden;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  flex:0 0 auto;
 }
 .btn::before{
   content:"";position:absolute;inset:0;
   background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.22) 50%,transparent 80%);
-  transform:translateX(-120%);
-  transition:transform .7s ease;
+  transform:translateX(-120%);transition:transform .7s ease;
 }
 .btn:hover::before{transform:translateX(120%)}
 .btn:hover{
   border-color:rgba(255,107,157,.95);
   background:rgba(255,107,157,.18);
   box-shadow:0 0 30px rgba(255,107,157,.45),0 0 60px rgba(255,107,157,.18);
-  color:#fff;
-  transform:translateY(-2px);
+  color:#fff;transform:translateY(-2px);
 }
 .btn:active{transform:scale(.96)}
 
 /* ============================================================
-   4. 场景 0 —— 心门
+   5. 密码锁
+   ============================================================ */
+#s-lock .lock-ico{
+  font-size:44px;margin-bottom:26px;
+  filter:drop-shadow(0 0 24px rgba(255,107,157,.65));
+  animation:beat 2.2s ease-in-out infinite;
+}
+@keyframes beat{
+  0%,100%{transform:scale(1)}
+  14%{transform:scale(1.13)}
+  28%{transform:scale(1)}
+  42%{transform:scale(1.09)}
+  70%{transform:scale(1)}
+}
+#s-lock .lock-title{
+  font-size:17px;letter-spacing:.26em;text-indent:.26em;
+  color:var(--pink-pale);margin-bottom:12px;
+  text-shadow:0 0 26px rgba(255,107,157,.5);
+}
+#s-lock .lock-hint{
+  font-size:13px;color:#8f7d9c;letter-spacing:.14em;
+  line-height:2;text-align:center;margin-bottom:34px;
+}
+.lock-boxes{display:flex;gap:14px;margin-bottom:10px}
+.lock-box{
+  width:52px;height:64px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,107,157,.28);
+  border-radius:12px;
+  background:rgba(255,255,255,.025);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:26px;color:var(--pink-pale);
+  transition:.28s;
+}
+.lock-box.filled{border-color:rgba(255,107,157,.75);background:rgba(255,107,157,.10);
+  box-shadow:0 0 20px rgba(255,107,157,.35)}
+.lock-box.err{border-color:#ff4d6d;background:rgba(255,77,109,.16);
+  animation:shake .42s ease}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-6px)}
+  80%{transform:translateX(6px)}
+}
+#s-lock .lock-tip{
+  margin-top:20px;font-size:11.5px;color:#5c4c68;
+  letter-spacing:.14em;cursor:pointer;
+  border-bottom:1px dashed rgba(92,76,104,.6);padding-bottom:2px;
+  transition:.3s;
+}
+#s-lock .lock-tip:hover{color:#9b8aa8;border-color:rgba(155,138,168,.6)}
+#s-lock .lock-reveal{
+  margin-top:16px;font-size:12.5px;color:var(--pink-soft);
+  letter-spacing:.1em;line-height:1.9;text-align:center;
+  opacity:0;transition:opacity .5s;max-width:300px;
+}
+#s-lock .lock-reveal.show{opacity:1}
+
+/* 数字键盘（触屏友好） */
+.keypad{
+  margin-top:30px;
+  display:grid;grid-template-columns:repeat(3,64px);
+  gap:10px;
+}
+.kbtn{
+  height:56px;
+  border:1px solid rgba(255,107,157,.16);
+  border-radius:12px;
+  background:rgba(255,255,255,.02);
+  color:#e0d0e2;font-family:inherit;font-size:19px;
+  cursor:pointer;transition:.2s;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.kbtn:hover{background:rgba(255,107,157,.12);border-color:rgba(255,107,157,.5)}
+.kbtn:active{transform:scale(.93);background:rgba(255,107,157,.2)}
+.kbtn.del{font-size:15px;color:#9b8aa8}
+
+/* ============================================================
+   6. 心门
    ============================================================ */
 #s0 .heart-door{
-  width:120px;height:120px;
-  position:relative;
+  width:120px;height:120px;position:relative;
   animation:beat 1.5s ease-in-out infinite;
   filter:drop-shadow(0 0 26px rgba(255,107,157,.7));
   cursor:pointer;
 }
 #s0 .heart-door svg{width:100%;height:100%}
-@keyframes beat{
-  0%,100%{transform:scale(1)}
-  14%{transform:scale(1.14)}
-  28%{transform:scale(1)}
-  42%{transform:scale(1.10)}
-  70%{transform:scale(1)}
-}
 #s0 .door-txt{
-  margin-top:46px;
-  font-size:16px;line-height:2.2;letter-spacing:.08em;
-  color:#e6d5e6;text-align:center;
-  max-width:340px;
+  margin-top:46px;font-size:16px;line-height:2.2;letter-spacing:.08em;
+  color:#e6d5e6;text-align:center;max-width:340px;
   opacity:0;animation:fadeUp 1.6s ease 1.1s forwards;
 }
 #s0 .btn{margin-top:40px;opacity:0;animation:fadeUp 1.4s ease 2.2s forwards}
@@ -128,75 +213,47 @@ canvas{display:block}
 }
 
 /* ============================================================
-   5. 场景 1 —— 独白
+   7. 独白
    ============================================================ */
 #s1 .mono{
-  font-size:19px;line-height:2.5;
-  letter-spacing:.06em;
-  color:#f0e2ef;
-  text-align:center;
-  max-width:380px;
-  min-height:120px;
+  font-size:19px;line-height:2.5;letter-spacing:.06em;
+  color:#f0e2ef;text-align:center;max-width:380px;min-height:120px;
 }
 #s1 .btn{margin-top:52px}
 
 /* ============================================================
-   6. 场景 2 —— 倒计时
+   8. 倒计时
    ============================================================ */
 #s2 .cd-label{
   font-size:13px;letter-spacing:.5em;text-indent:.5em;
-  color:var(--muted);
-  margin-bottom:8px;
+  color:var(--muted);margin-bottom:8px;
 }
 #s2 .cd-sub{
-  font-size:15px;letter-spacing:.16em;
-  color:#c9b6d0;
-  margin-bottom:44px;
+  font-size:15px;letter-spacing:.16em;color:#c9b6d0;margin-bottom:44px;
 }
-#s2 .cd-grid{
-  display:flex;gap:14px;align-items:flex-start;
-  margin-bottom:20px;
-}
-.cd-cell{
-  display:flex;flex-direction:column;align-items:center;
-  min-width:66px;
-}
+#s2 .cd-grid{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px}
+.cd-cell{display:flex;flex-direction:column;align-items:center;min-width:66px}
 .cd-num{
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:38px;
-  font-weight:300;
-  letter-spacing:.02em;
+  font-size:38px;font-weight:300;letter-spacing:.02em;
   color:var(--pink-pale);
   text-shadow:0 0 24px rgba(255,107,157,.55);
-  transition:transform .18s ease;
-  line-height:1.1;
+  transition:transform .18s ease;line-height:1.1;
 }
 .cd-num.tick{transform:translateY(-3px)}
-.cd-unit{
-  font-size:10.5px;letter-spacing:.28em;text-indent:.28em;
-  color:#7d6b8a;margin-top:9px;
-}
-.cd-sep{
-  font-size:26px;color:#4a3a56;margin-top:8px;
-  animation:blink 2s steps(1) infinite;
-}
+.cd-unit{font-size:10.5px;letter-spacing:.28em;text-indent:.28em;color:#7d6b8a;margin-top:9px}
+.cd-sep{font-size:26px;color:#4a3a56;margin-top:8px;animation:blink 2s steps(1) infinite}
 @keyframes blink{50%{opacity:.25}}
 #s2 .cd-note{
-  margin-top:34px;
-  font-size:13.5px;color:#8f7d9c;letter-spacing:.1em;
-  text-align:center;line-height:2;
+  margin-top:34px;font-size:13.5px;color:#8f7d9c;
+  letter-spacing:.1em;text-align:center;line-height:2;
 }
 #s2 .btn{margin-top:46px}
-
-/* 心跳环 */
 .pulse-ring{
   position:absolute;top:50%;left:50%;
-  width:260px;height:260px;
-  margin:-130px 0 0 -130px;
-  border:1px solid rgba(255,107,157,.18);
-  border-radius:50%;
-  animation:ringPulse 3.4s ease-out infinite;
-  pointer-events:none;
+  width:260px;height:260px;margin:-130px 0 0 -130px;
+  border:1px solid rgba(255,107,157,.18);border-radius:50%;
+  animation:ringPulse 3.4s ease-out infinite;pointer-events:none;
 }
 .pulse-ring:nth-child(2){animation-delay:1.1s}
 .pulse-ring:nth-child(3){animation-delay:2.2s}
@@ -207,50 +264,33 @@ canvas{display:block}
 }
 
 /* ============================================================
-   7. 场景 3 —— 主页
+   9. 主页
    ============================================================ */
-#s3{padding:26px 20px;justify-content:flex-start}
-#s3 .home-head{
-  margin-top:38px;text-align:center;
-  flex:0 0 auto;
-}
+#s3{justify-content:flex-start;padding:70px 20px 40px}
+#s3 .home-head{margin-top:10px;text-align:center;flex:0 0 auto}
 #s3 .home-title{
   font-size:22px;letter-spacing:.3em;text-indent:.3em;
-  color:var(--pink-pale);
-  text-shadow:0 0 30px rgba(255,107,157,.5);
+  color:var(--pink-pale);text-shadow:0 0 30px rgba(255,107,157,.5);
   margin-bottom:12px;
 }
 #s3 .home-line{
   width:52px;height:1px;margin:0 auto 12px;
   background:linear-gradient(90deg,transparent,var(--pink),transparent);
 }
-#s3 .home-desc{
-  font-size:12.5px;color:#8a7897;letter-spacing:.24em;text-indent:.24em;
-}
-
-/* 按钮网格 */
+#s3 .home-desc{font-size:12.5px;color:#8a7897;letter-spacing:.24em;text-indent:.24em}
 .grid{
-  margin-top:34px;
-  width:100%;max-width:420px;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-  flex:0 0 auto;
+  margin-top:30px;width:100%;max-width:420px;
+  display:grid;grid-template-columns:1fr 1fr;gap:11px;
+  flex:0 0 auto;padding-bottom:30px;
 }
 .gbtn{
-  position:relative;
-  padding:20px 14px;
+  position:relative;padding:18px 14px;
   border:1px solid rgba(255,107,157,.18);
   border-radius:14px;
   background:linear-gradient(150deg,rgba(255,107,157,.055),rgba(120,60,180,.045));
-  color:#e8d8e6;
-  font-family:inherit;
-  cursor:pointer;
-  text-align:left;
-  transition:all .38s cubic-bezier(.22,1,.36,1);
-  overflow:hidden;
-  backdrop-filter:blur(6px);
-  -webkit-backdrop-filter:blur(6px);
+  color:#e8d8e6;font-family:inherit;cursor:pointer;text-align:left;
+  transition:all .38s cubic-bezier(.22,1,.36,1);overflow:hidden;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
 }
 .gbtn::after{
   content:"";position:absolute;inset:0;
@@ -258,29 +298,20 @@ canvas{display:block}
   opacity:0;transition:opacity .4s;
 }
 .gbtn:hover{
-  border-color:rgba(255,107,157,.6);
-  transform:translateY(-3px);
+  border-color:rgba(255,107,157,.6);transform:translateY(-3px);
   box-shadow:0 12px 34px rgba(255,60,120,.2),0 0 0 1px rgba(255,107,157,.12) inset;
 }
 .gbtn:hover::after{opacity:1}
 .gbtn:active{transform:scale(.97)}
 .gbtn .ico{
-  font-size:20px;display:block;margin-bottom:9px;
+  font-size:20px;display:block;margin-bottom:8px;
   filter:drop-shadow(0 0 8px rgba(255,107,157,.6));
 }
-.gbtn .nm{
-  font-size:14px;letter-spacing:.12em;
-  display:block;color:#f0e2ef;
-}
-.gbtn .sm{
-  font-size:10.5px;color:#7d6b8a;letter-spacing:.06em;
-  display:block;margin-top:5px;
-}
+.gbtn .nm{font-size:14px;letter-spacing:.1em;display:block;color:#f0e2ef}
+.gbtn .sm{font-size:10.5px;color:#7d6b8a;letter-spacing:.05em;display:block;margin-top:5px}
 .gbtn.wide{grid-column:span 2}
-
-/* 底部爱心计数 */
 .counter{
-  position:fixed;bottom:16px;left:0;right:0;
+  position:fixed;bottom:12px;left:0;right:0;
   text-align:center;z-index:12;
   font-size:11px;letter-spacing:.24em;text-indent:.24em;
   color:#5c4c68;pointer-events:none;
@@ -288,26 +319,23 @@ canvas{display:block}
 .counter b{color:var(--pink);font-weight:400}
 
 /* ============================================================
-   8. 弹窗
+   10. 弹窗
    ============================================================ */
 #modal{
   position:fixed;inset:0;z-index:60;
-  display:flex;align-items:center;justify-content:center;
-  padding:22px;
-  background:rgba(6,2,12,.82);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;padding:22px;
+  background:rgba(6,2,12,.84);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   opacity:0;visibility:hidden;
   transition:opacity .45s ease,visibility .45s;
 }
 #modal.open{opacity:1;visibility:visible}
 .modal-box{
-  width:100%;max-width:400px;
-  max-height:82vh;overflow-y:auto;
-  padding:34px 26px 30px;
+  width:100%;max-width:400px;max-height:84vh;overflow-y:auto;
+  padding:32px 24px 28px;
   border:1px solid rgba(255,107,157,.28);
   border-radius:20px;
-  background:linear-gradient(165deg,rgba(30,12,34,.97),rgba(14,6,20,.99));
+  background:linear-gradient(165deg,rgba(30,12,34,.98),rgba(14,6,20,.99));
   box-shadow:0 24px 80px rgba(255,60,120,.18),0 0 0 1px rgba(255,255,255,.03) inset;
   transform:scale(.9) translateY(14px);
   transition:transform .5s cubic-bezier(.22,1,.36,1);
@@ -317,112 +345,145 @@ canvas{display:block}
 #modal.open .modal-box{transform:scale(1) translateY(0)}
 .m-title{
   font-size:17px;letter-spacing:.22em;text-indent:.22em;
-  color:var(--pink-pale);
-  text-align:center;margin-bottom:8px;
+  color:var(--pink-pale);text-align:center;margin-bottom:8px;
 }
 .m-line{
   width:38px;height:1px;margin:0 auto 22px;
   background:linear-gradient(90deg,transparent,var(--pink),transparent);
 }
 .m-body{
-  font-size:15px;line-height:2.3;
-  color:#e4d5e6;letter-spacing:.03em;
-  text-align:center;
-  min-height:60px;
-  white-space:pre-wrap;
-  word-break:break-word;
+  font-size:15px;line-height:2.3;color:#e4d5e6;
+  letter-spacing:.03em;text-align:center;
+  min-height:50px;white-space:pre-wrap;word-break:break-word;
 }
 .m-body.big{
-  font-size:34px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  letter-spacing:.04em;
-  color:var(--pink-pale);
+  font-size:34px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.04em;color:var(--pink-pale);
   text-shadow:0 0 30px rgba(255,107,157,.6);
 }
 .m-sub{
-  margin-top:16px;font-size:11.5px;
-  color:#7d6b8a;letter-spacing:.18em;text-align:center;
+  margin-top:16px;font-size:11.5px;color:#7d6b8a;
+  letter-spacing:.16em;text-align:center;
 }
 .m-close{
-  display:block;margin:26px auto 0;
-  padding:11px 34px;
-  border:1px solid rgba(255,107,157,.3);
-  border-radius:999px;background:transparent;
-  color:var(--pink-soft);
+  display:block;margin:26px auto 0;padding:11px 34px;
+  border:1px solid rgba(255,107,157,.3);border-radius:999px;
+  background:transparent;color:var(--pink-soft);
   font-family:inherit;font-size:13px;letter-spacing:.24em;text-indent:.24em;
   cursor:pointer;transition:.35s;
 }
 .m-close:hover{
   background:rgba(255,107,157,.14);
-  border-color:rgba(255,107,157,.75);
-  color:#fff;
+  border-color:rgba(255,107,157,.75);color:#fff;
 }
-
-/* 弹窗内输入 */
 .m-input{
-  display:block;width:100%;margin:20px 0 0;
-  padding:12px 16px;
-  border:1px solid rgba(255,107,157,.25);
-  border-radius:10px;
-  background:rgba(255,255,255,.03);
-  color:#f0e2ef;font-family:inherit;font-size:14px;
-  text-align:center;letter-spacing:.08em;
-  outline:none;transition:.3s;
+  display:block;width:100%;margin:18px 0 0;padding:12px 16px;
+  border:1px solid rgba(255,107,157,.25);border-radius:10px;
+  background:rgba(255,255,255,.03);color:#f0e2ef;
+  font-family:inherit;font-size:14px;text-align:center;
+  letter-spacing:.08em;outline:none;transition:.3s;
+  -webkit-appearance:none;appearance:none;
 }
 .m-input:focus{border-color:rgba(255,107,157,.7);background:rgba(255,107,157,.07)}
 .m-input::placeholder{color:#5c4c68}
 
 /* ============================================================
-   9. 打字机光标
+   11. 进度条模块
    ============================================================ */
-.caret{
-  display:inline-block;width:1.5px;height:1em;
-  background:var(--pink);vertical-align:-2px;
-  margin-left:2px;animation:caretBlink .9s steps(1) infinite;
+.pg-wrap{margin-top:20px}
+.pg-track{
+  height:12px;border-radius:999px;overflow:hidden;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,107,157,.16);
+  position:relative;
 }
-@keyframes caretBlink{50%{opacity:0}}
+.pg-fill{
+  height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#c94a86,#ff6b9d,#ffd89b);
+  box-shadow:0 0 18px rgba(255,107,157,.7);
+  transition:width 1.4s cubic-bezier(.22,1,.36,1);
+  position:relative;
+}
+.pg-fill::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+  animation:shine 2.2s linear infinite;
+}
+@keyframes shine{
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(100%)}
+}
+.pg-pct{
+  text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:38px;color:var(--pink-pale);margin-top:22px;
+  text-shadow:0 0 30px rgba(255,107,157,.6);letter-spacing:.02em;
+}
+.pg-pct span{font-size:16px;color:#9b8aa8}
+.pg-info{margin-top:14px;font-size:12px;color:#8a7897;line-height:2;letter-spacing:.08em}
 
 /* ============================================================
-   10. 彩蛋爱心雨
+   12. 时间轴模块
    ============================================================ */
-.rain-heart{
-  position:fixed;z-index:55;
-  pointer-events:none;
-  will-change:transform,opacity;
-  animation:heartFall linear forwards;
+.tl{
+  position:relative;margin-top:8px;padding-left:26px;
+  text-align:left;
 }
-@keyframes heartFall{
-  0%{transform:translateY(-10vh) rotate(0deg) scale(.6);opacity:0}
-  10%{opacity:1}
-  90%{opacity:1}
-  100%{transform:translateY(110vh) rotate(360deg) scale(1.1);opacity:0}
+.tl::before{
+  content:"";position:absolute;left:8px;top:6px;bottom:6px;
+  width:1px;
+  background:linear-gradient(180deg,transparent,rgba(255,107,157,.5),rgba(255,107,157,.12),transparent);
 }
+.tl-item{position:relative;margin-bottom:22px}
+.tl-item::before{
+  content:"";position:absolute;left:-22px;top:7px;
+  width:9px;height:9px;border-radius:50%;
+  background:var(--pink);
+  box-shadow:0 0 14px rgba(255,107,157,.9);
+}
+.tl-date{
+  font-size:10.5px;color:#7d6b8a;letter-spacing:.2em;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  margin-bottom:6px;
+}
+.tl-text{
+  font-size:14.5px;line-height:1.95;color:#e4d5e6;letter-spacing:.02em;
+}
+.tl-empty{
+  text-align:center;color:#6b5b78;font-size:13px;
+  padding:26px 0;letter-spacing:.1em;
+}
+.tl-add{
+  display:flex;gap:8px;margin-top:18px;
+}
+.tl-add input{
+  flex:1;min-width:0;padding:10px 14px;
+  border:1px solid rgba(255,107,157,.22);border-radius:10px;
+  background:rgba(255,255,255,.03);color:#f0e2ef;
+  font-family:inherit;font-size:13px;outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+.tl-add input:focus{border-color:rgba(255,107,157,.65)}
+.tl-add button{
+  padding:10px 18px;border:1px solid rgba(255,107,157,.38);
+  border-radius:10px;background:rgba(255,107,157,.12);
+  color:var(--pink-pale);font-family:inherit;font-size:13px;
+  cursor:pointer;transition:.3s;white-space:nowrap;
+}
+.tl-add button:hover{background:rgba(255,107,157,.28);color:#fff}
+.tl-del{
+  position:absolute;right:0;top:0;
+  width:20px;height:20px;display:flex;align-items:center;justify-content:center;
+  color:#5c4c68;font-size:15px;cursor:pointer;border-radius:50%;
+  transition:.25s;line-height:1;
+}
+.tl-del:hover{color:#ff4d6d;background:rgba(255,77,109,.12)}
 
 /* ============================================================
-   11. 星星许愿
+   13. 心跳模块
    ============================================================ */
-.star{
-  position:fixed;z-index:55;
-  pointer-events:none;
-  animation:starRise 2.6s ease-out forwards;
-}
-@keyframes starRise{
-  0%{transform:translateY(0) scale(.3);opacity:0}
-  20%{opacity:1;transform:translateY(-40px) scale(1)}
-  100%{transform:translateY(-70vh) scale(.5);opacity:0}
-}
-
-/* ============================================================
-   12. 心跳模块
-   ============================================================ */
-.beat-zone{
-  display:flex;flex-direction:column;align-items:center;
-  padding:20px 0;
-}
+.beat-zone{display:flex;flex-direction:column;align-items:center;padding:16px 0}
 .beat-heart{
-  font-size:64px;
-  cursor:pointer;
-  user-select:none;
+  font-size:64px;cursor:pointer;user-select:none;
   transition:transform .12s ease;
   filter:drop-shadow(0 0 20px rgba(255,107,157,.7));
   animation:beat 1.2s ease-in-out infinite;
@@ -435,34 +496,141 @@ canvas{display:block}
   text-shadow:0 0 26px rgba(255,107,157,.6);
 }
 .beat-unit{font-size:12px;color:#7d6b8a;letter-spacing:.3em;margin-top:6px}
-.beat-tip{font-size:12px;color:#8a7897;margin-top:22px;letter-spacing:.12em;text-align:center}
+.beat-tip{font-size:12px;color:#8a7897;margin-top:20px;letter-spacing:.1em;text-align:center}
 
 /* ============================================================
-   13. 滚动条全局
+   14. 打字光标
    ============================================================ */
-::-webkit-scrollbar{width:0}
+.caret{
+  display:inline-block;width:1.5px;height:1em;background:var(--pink);
+  vertical-align:-2px;margin-left:2px;
+  animation:caretBlink .9s steps(1) infinite;
+}
+@keyframes caretBlink{50%{opacity:0}}
 
 /* ============================================================
-   14. 响应式
+   15. 粒子特效
    ============================================================ */
-@media(max-height:680px){
-  #s3 .home-head{margin-top:14px}
-  .grid{margin-top:20px;gap:10px}
-  .gbtn{padding:15px 12px}
+.rain-heart{
+  position:fixed;z-index:55;pointer-events:none;will-change:transform,opacity;
+  animation:heartFall linear forwards;
+}
+@keyframes heartFall{
+  0%{transform:translateY(-10vh) rotate(0deg) scale(.6);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translateY(110vh) rotate(360deg) scale(1.1);opacity:0}
+}
+.star{
+  position:fixed;z-index:55;pointer-events:none;
+  animation:starRise 2.6s ease-out forwards;
+}
+@keyframes starRise{
+  0%{transform:translateY(0) scale(.3);opacity:0}
+  20%{opacity:1;transform:translateY(-40px) scale(1)}
+  100%{transform:translateY(-70vh) scale(.5);opacity:0}
+}
+
+/* ============================================================
+   16. 长按彩蛋
+   ============================================================ */
+#lp-bar{
+  position:fixed;bottom:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,#c94a86,#ff6b9d,#ffd89b);
+  box-shadow:0 0 16px rgba(255,107,157,.9);
+  z-index:80;pointer-events:none;
+  transition:width .06s linear;
+}
+#lp-tip{
+  position:fixed;bottom:14px;left:0;right:0;text-align:center;
+  font-size:10.5px;color:#3f3548;letter-spacing:.3em;
+  z-index:80;pointer-events:none;
+  opacity:0;transition:opacity .4s;
+}
+#lp-tip.show{opacity:1}
+
+#egg{
+  position:fixed;inset:0;z-index:95;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 30px;
+  background:radial-gradient(ellipse at center,rgba(30,10,36,.97),rgba(4,1,8,.99));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  opacity:0;visibility:hidden;
+  transition:opacity 1s ease,visibility 1s;
+}
+#egg.show{opacity:1;visibility:visible}
+#egg .egg-txt{
+  font-size:18px;line-height:2.6;letter-spacing:.1em;
+  color:#f0e2ef;text-align:center;max-width:340px;
+  white-space:pre-wrap;
+}
+#egg .egg-sub{
+  margin-top:36px;font-size:12px;color:#6b5b78;
+  letter-spacing:.24em;cursor:pointer;
+  border-bottom:1px solid rgba(107,91,120,.4);padding-bottom:3px;
+}
+
+/* ============================================================
+   17. 响应式
+   ============================================================ */
+@media(max-height:700px){
+  #s3 .home-head{margin-top:0}
+  .grid{margin-top:18px;gap:9px}
+  .gbtn{padding:14px 12px}
   .cd-num{font-size:30px}
   #s0 .heart-door{width:96px;height:96px}
+  #s-lock .lock-ico{font-size:34px;margin-bottom:16px}
+  .keypad{margin-top:20px;gap:8px;grid-template-columns:repeat(3,58px)}
+  .kbtn{height:48px}
 }
 </style>
 </head>
 <body>
 
-<!-- ========== 背景 ========== -->
-<canvas id="bg-hearts"></canvas>
+<canvas id="bg-particles"></canvas>
 <div id="bg-glow"></div>
 <div id="vignette"></div>
 
-<!-- ========== SCENE 0 心门 ========== -->
-<section class="scene active" id="s0">
+<!-- 右上控制 -->
+<div id="ctrl">
+  <button class="cbtn" id="btnMusic" title="音乐">♪</button>
+  <button class="cbtn" id="btnTheme" title="换景">❄</button>
+</div>
+
+<!-- ========== 密码锁 ========== -->
+<section class="scene active" id="s-lock">
+  <div class="lock-ico">🔒</div>
+  <div class="lock-title">这里锁着一些话</div>
+  <div class="lock-hint">四位数。<br>那天的时间。</div>
+
+  <div class="lock-boxes">
+    <div class="lock-box" data-i="0"></div>
+    <div class="lock-box" data-i="1"></div>
+    <div class="lock-box" data-i="2"></div>
+    <div class="lock-box" data-i="3"></div>
+  </div>
+
+  <div class="keypad">
+    <button class="kbtn" data-k="1">1</button>
+    <button class="kbtn" data-k="2">2</button>
+    <button class="kbtn" data-k="3">3</button>
+    <button class="kbtn" data-k="4">4</button>
+    <button class="kbtn" data-k="5">5</button>
+    <button class="kbtn" data-k="6">6</button>
+    <button class="kbtn" data-k="7">7</button>
+    <button class="kbtn" data-k="8">8</button>
+    <button class="kbtn" data-k="9">9</button>
+    <button class="kbtn" data-k="0">0</button>
+    <button class="kbtn del" data-k="del">⌫</button>
+  </div>
+
+  <div class="lock-tip" id="lockTip">忘了？点这里</div>
+  <div class="lock-reveal" id="lockReveal"></div>
+</section>
+
+<!-- ========== 心门 ========== -->
+<section class="scene" id="s0">
   <div class="heart-door" id="doorHeart">
     <svg viewBox="0 0 100 100">
       <defs>
@@ -476,24 +644,22 @@ canvas{display:block}
     </svg>
   </div>
   <p class="door-txt">有些话在心里放了很久。<br>今天想找个方式，说给你听。</p>
-  <button class="btn" onclick="go(1)">点一下</button>
+  <button class="btn" onclick="goTo('s1')">点一下</button>
 </section>
 
-<!-- ========== SCENE 1 独白 ========== -->
+<!-- ========== 独白 ========== -->
 <section class="scene" id="s1">
   <p class="mono" id="monoText"></p>
-  <button class="btn" id="monoBtn" style="opacity:0;pointer-events:none" onclick="go(2)">继续</button>
+  <button class="btn" id="monoBtn" style="opacity:0;pointer-events:none" onclick="goTo('s2')">继续</button>
 </section>
 
-<!-- ========== SCENE 2 倒计时 ========== -->
+<!-- ========== 倒计时 ========== -->
 <section class="scene" id="s2">
   <div class="pulse-ring"></div>
   <div class="pulse-ring"></div>
   <div class="pulse-ring"></div>
-
   <div class="cd-label">COUNTDOWN</div>
-  <div class="cd-sub" id="cdSub">距离下一次见你</div>
-
+  <div class="cd-sub">距离下一次见你</div>
   <div class="cd-grid">
     <div class="cd-cell"><div class="cd-num" id="cdD">00</div><div class="cd-unit">天</div></div>
     <div class="cd-sep">:</div>
@@ -503,12 +669,11 @@ canvas{display:block}
     <div class="cd-sep">:</div>
     <div class="cd-cell"><div class="cd-num" id="cdS">00</div><div class="cd-unit">秒</div></div>
   </div>
-
   <p class="cd-note" id="cdNote">好的一定会来。<br>我等你。</p>
   <button class="btn" onclick="skipCountdown()">我等不及了 →</button>
 </section>
 
-<!-- ========== SCENE 3 主页 ========== -->
+<!-- ========== 主页 ========== -->
 <section class="scene" id="s3">
   <div class="home-head">
     <div class="home-title">欢迎来到我心里</div>
@@ -519,17 +684,19 @@ canvas{display:block}
   <div class="grid" id="grid">
     <button class="gbtn" data-m="words"><span class="ico">💌</span><span class="nm">说句情话</span><span class="sm">随机一句，不重复</span></button>
     <button class="gbtn" data-m="days"><span class="ico">📅</span><span class="nm">我们多久了</span><span class="sm">算一算天数</span></button>
+    <button class="gbtn" data-m="progress"><span class="ico">📈</span><span class="nm">纪念日进度</span><span class="sm">走到哪一步了</span></button>
     <button class="gbtn" data-m="beat"><span class="ico">💓</span><span class="nm">测测心跳</span><span class="sm">点它试试</span></button>
     <button class="gbtn" data-m="wish"><span class="ico">✨</span><span class="nm">许个愿</span><span class="sm">放进星星里</span></button>
     <button class="gbtn" data-m="hug"><span class="ico">🫂</span><span class="nm">抱一下</span><span class="sm">虚拟但很暖</span></button>
     <button class="gbtn" data-m="letter"><span class="ico">📜</span><span class="nm">一封信</span><span class="sm">慢慢读</span></button>
+    <button class="gbtn" data-m="timeline"><span class="ico">🕯️</span><span class="nm">你说过的话</span><span class="sm">我都记着</span></button>
     <button class="gbtn wide" data-m="secret"><span class="ico">🔮</span><span class="nm">这里有个秘密</span><span class="sm">只有你能打开</span></button>
   </div>
 </section>
 
 <div class="counter" id="counter">已经为你点亮 <b id="hCount">0</b> 颗心</div>
 
-<!-- ========== 弹窗 ========== -->
+<!-- 弹窗 -->
 <div id="modal">
   <div class="modal-box">
     <div class="m-title" id="mTitle"></div>
@@ -540,16 +707,59 @@ canvas{display:block}
   </div>
 </div>
 
+<!-- 长按彩蛋 -->
+<div id="lp-bar"></div>
+<div id="lp-tip">按住不放</div>
+<div id="egg">
+  <div class="egg-txt" id="eggTxt"></div>
+  <div class="egg-sub" onclick="hideEgg()">收起来</div>
+</div>
+
 <script>
 /* ============================================================
-   爱心粒子系统
+   ★★★ 配置区 —— 想改就改这里 ★★★
    ============================================================ */
-(function(){
-  var cv = document.getElementById('bg-hearts');
+var CONFIG = {
+  /* 开场密码（四位数，字符串） */
+  PASSWORD: "0303",
+
+  /* 密码提示，点「忘了？」后显示 */
+  PASSWORD_HINT: "提示：凌晨的那个时间点。\n三点零三分。",
+
+  /* 倒计时目标：下一个凌晨三点（小时, 分钟） */
+  CD_HOUR: 3,
+  CD_MINUTE: 0,
+
+  /* 默认起始日期（"我们多久了" 和 "纪念日进度" 的初始值） */
+  DEFAULT_START: "2023-01-01",
+
+  /* 默认目标日期（纪念日进度用） */
+  DEFAULT_TARGET: "2025-01-01",
+
+  /* 长按彩蛋要按住多少毫秒 */
+  LONGPRESS_MS: 5000,
+
+  /* 长按彩蛋的那句话 */
+  EGG_TEXT: "还有一句没说完。\n\n我很想你。\n\n现在，也很想。",
+
+  /* 背景音乐开关默认值 */
+  MUSIC_ON: true,
+
+  /* 粒子主题顺序：heart / snow / firefly */
+  THEMES: ["heart", "snow", "firefly"]
+};
+
+/* ============================================================
+   粒子引擎（三种主题）
+   ============================================================ */
+var Particles = (function(){
+  var cv = document.getElementById('bg-particles');
   var ctx = cv.getContext('2d');
   var W, H, DPR;
-  var hearts = [];
-  var MAX = 46;
+  var list = [];
+  var mode = 'heart';
+  var COUNT = { heart: 46, snow: 70, firefly: 34 };
+  var t = 0;
 
   function resize(){
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -562,24 +772,27 @@ canvas{display:block}
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', function(){
+    resize();
+    rebuild();
+  });
 
-  /* 贝塞尔爱心路径 */
+  /* 爱心路径 */
   function heartPath(c, x, y, s){
     c.beginPath();
-    var t = s * 0.3;
-    c.moveTo(x, y + t);
-    c.bezierCurveTo(x, y, x - s/2, y, x - s/2, y + t);
-    c.bezierCurveTo(x - s/2, y + (s + t)/2, x, y + (s + t)/1.35, x, y + s);
-    c.bezierCurveTo(x, y + (s + t)/1.35, x + s/2, y + (s + t)/2, x + s/2, y + t);
-    c.bezierCurveTo(x + s/2, y, x, y, x, y + t);
+    var tt = s * 0.3;
+    c.moveTo(x, y + tt);
+    c.bezierCurveTo(x, y, x - s/2, y, x - s/2, y + tt);
+    c.bezierCurveTo(x - s/2, y + (s + tt)/2, x, y + (s + tt)/1.35, x, y + s);
+    c.bezierCurveTo(x, y + (s + tt)/1.35, x + s/2, y + (s + tt)/2, x + s/2, y + tt);
+    c.bezierCurveTo(x + s/2, y, x, y, x, y + tt);
     c.closePath();
   }
 
-  function makeHeart(){
+  function mkHeart(){
     return {
       x: Math.random() * W,
-      y: H + Math.random() * 120,
+      y: Math.random() * H,
       s: 6 + Math.random() * 20,
       vy: -(0.16 + Math.random() * 0.55),
       vx: (Math.random() - 0.5) * 0.32,
@@ -587,69 +800,159 @@ canvas{display:block}
       rot: (Math.random() - 0.5) * 0.7,
       phase: Math.random() * Math.PI * 2,
       wob: 0.4 + Math.random() * 1.0,
-      hue: Math.random() < 0.22 ? 1 : 0
+      gold: Math.random() < 0.22
     };
   }
 
-  for(var i = 0; i < MAX; i++){
-    var h = makeHeart();
-    h.y = Math.random() * H;
-    hearts.push(h);
+  function mkSnow(){
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      s: 1.2 + Math.random() * 3.4,
+      vy: 0.25 + Math.random() * 0.85,
+      vx: (Math.random() - 0.5) * 0.5,
+      a: 0.25 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      wob: 0.3 + Math.random() * 0.9,
+      rot: Math.random() * Math.PI
+    };
   }
 
-  var t = 0;
+  function mkFly(){
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      s: 1.4 + Math.random() * 2.6,
+      vx: (Math.random() - 0.5) * 0.30,
+      vy: (Math.random() - 0.5) * 0.26,
+      a: 0.15 + Math.random() * 0.7,
+      phase: Math.random() * Math.PI * 2,
+      pulse: 0.5 + Math.random() * 1.6,
+      warm: Math.random() < 0.6
+    };
+  }
+
+  function rebuild(){
+    list = [];
+    var n = COUNT[mode] || 46;
+    for(var i = 0; i < n; i++){
+      if(mode === 'heart') list.push(mkHeart());
+      else if(mode === 'snow') list.push(mkSnow());
+      else list.push(mkFly());
+    }
+  }
+  rebuild();
+
+  function respawn(i){
+    if(mode === 'heart') list[i] = mkHeart();
+    else if(mode === 'snow') list[i] = mkSnow();
+    else list[i] = mkFly();
+  }
+
+  function drawHeart(p){
+    var col = p.gold ? '255,216,155' : '255,107,157';
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot + Math.sin(t * 0.7 + p.phase) * 0.12);
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = 'rgba(' + col + ',' + (p.a * 1.5) + ')';
+    ctx.fillStyle = 'rgba(' + col + ',' + p.a + ')';
+    heartPath(ctx, 0, -p.s/2, p.s);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnow(p){
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot + t * 0.25);
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = 'rgba(200,225,255,' + p.a + ')';
+    ctx.fillStyle = 'rgba(225,238,255,' + p.a + ')';
+    /* 六角雪花 */
+    for(var k = 0; k < 6; k++){
+      ctx.save();
+      ctx.rotate(k * Math.PI / 3);
+      ctx.fillRect(-0.5, 0, 1, p.s * 2.6);
+      ctx.fillRect(-p.s * 0.7, p.s * 1.1, p.s * 1.4, 0.8);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, p.s * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFly(p){
+    var glow = p.a * (0.55 + Math.sin(t * p.pulse + p.phase) * 0.45);
+    var col = p.warm ? '255,225,140' : '180,255,190';
+    ctx.save();
+    ctx.shadowBlur = 22;
+    ctx.shadowColor = 'rgba(' + col + ',' + Math.max(glow, 0.05) + ')';
+    ctx.fillStyle = 'rgba(' + col + ',' + Math.max(glow, 0.02) + ')';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function loop(){
     t += 0.016;
     ctx.clearRect(0, 0, W, H);
 
-    for(var i = 0; i < hearts.length; i++){
-      var p = hearts[i];
-      p.y += p.vy;
-      p.x += p.vx + Math.sin(t * p.wob + p.phase) * 0.28;
+    for(var i = 0; i < list.length; i++){
+      var p = list[i];
 
-      if(p.y < -60 || p.x < -80 || p.x > W + 80){
-        hearts[i] = makeHeart();
-        continue;
+      if(mode === 'heart'){
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(t * p.wob + p.phase) * 0.28;
+        if(p.y < -70 || p.x < -90 || p.x > W + 90){ respawn(i); continue; }
+        drawHeart(p);
       }
-
-      var col = p.hue ? '255,216,155' : '255,107,157';
-
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot + Math.sin(t * 0.7 + p.phase) * 0.12);
-
-      /* 外发光 */
-      ctx.shadowBlur = 18;
-      ctx.shadowColor = 'rgba(' + col + ',' + (p.a * 1.5) + ')';
-      ctx.fillStyle = 'rgba(' + col + ',' + p.a + ')';
-      heartPath(ctx, 0, -p.s/2, p.s);
-      ctx.fill();
-
-      ctx.restore();
+      else if(mode === 'snow'){
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(t * p.wob + p.phase) * 0.45;
+        if(p.y > H + 20 || p.x < -30 || p.x > W + 30){ respawn(i); continue; }
+        drawSnow(p);
+      }
+      else{
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx += (Math.random() - 0.5) * 0.012;
+        p.vy += (Math.random() - 0.5) * 0.012;
+        p.vx = Math.max(-0.6, Math.min(0.6, p.vx));
+        p.vy = Math.max(-0.6, Math.min(0.6, p.vy));
+        if(p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40){ respawn(i); continue; }
+        drawFly(p);
+      }
     }
     requestAnimationFrame(loop);
   }
   loop();
 
-  /* 全局爱心爆发（供其它模块调用） */
-  window.burstHearts = function(count, originX, originY){
+  /* ---- 对外接口 ---- */
+  function heartSVG(color, op){
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" opacity="' + (op || 1) + '">'
+      + '<path d="M50 88 C20 68 6 52 6 36 C6 21 17 12 30 12 C39 12 46 17 50 24 C54 17 61 12 70 12 C83 12 94 21 94 36 C94 52 80 68 50 88 Z" fill="' + color + '"/></svg>';
+  }
+
+  function burst(count, ox, oy){
     var n = count || 22;
-    var ox = originX === undefined ? W/2 : originX;
-    var oy = originY === undefined ? H/2 : originY;
+    var x0 = ox === undefined ? W / 2 : ox;
+    var y0 = oy === undefined ? H / 2 : oy;
     for(var i = 0; i < n; i++){
       var el = document.createElement('div');
       var size = 12 + Math.random() * 26;
-      var hue = Math.random() < 0.3 ? '#ffd89b' : '#ff6b9d';
+      var col = Math.random() < 0.3 ? '#ffd89b' : '#ff6b9d';
       el.style.position = 'fixed';
-      el.style.left = ox + 'px';
-      el.style.top = oy + 'px';
+      el.style.left = x0 + 'px';
+      el.style.top = y0 + 'px';
       el.style.width = size + 'px';
       el.style.height = size + 'px';
       el.style.zIndex = 56;
       el.style.pointerEvents = 'none';
-      el.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M50 88 C20 68 6 52 6 36 C6 21 17 12 30 12 C39 12 46 17 50 24 C54 17 61 12 70 12 C83 12 94 21 94 36 C94 52 80 68 50 88 Z" fill="' + hue + '"/></svg>';
-      el.style.filter = 'drop-shadow(0 0 8px ' + hue + ')';
-      el.style.opacity = '0.95';
+      el.innerHTML = heartSVG(col);
+      el.style.filter = 'drop-shadow(0 0 8px ' + col + ')';
       document.body.appendChild(el);
 
       var ang = Math.random() * Math.PI * 2;
@@ -668,10 +971,9 @@ canvas{display:block}
         setTimeout(function(){ if(node.parentNode) node.parentNode.removeChild(node); }, dur + 60);
       })(el);
     }
-  };
+  }
 
-  /* 爱心雨 */
-  window.heartRain = function(count){
+  function rain(count){
     var n = count || 30;
     for(var i = 0; i < n; i++){
       (function(idx){
@@ -684,47 +986,56 @@ canvas{display:block}
           el.style.width = size + 'px';
           el.style.height = size + 'px';
           el.style.animationDuration = (2.6 + Math.random() * 2.2) + 's';
-          el.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M50 88 C20 68 6 52 6 36 C6 21 17 12 30 12 C39 12 46 17 50 24 C54 17 61 12 70 12 C83 12 94 21 94 36 C94 52 80 68 50 88 Z" fill="' + (Math.random() < 0.35 ? '#ffd89b' : '#ff6b9d') + '"/></svg>';
+          el.innerHTML = heartSVG(Math.random() < 0.35 ? '#ffd89b' : '#ff6b9d');
           el.style.filter = 'drop-shadow(0 0 10px rgba(255,107,157,.8))';
-          el.style.opacity = '0.9';
           document.body.appendChild(el);
           setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 5200);
         }, idx * 55);
       })(i);
     }
-  };
+  }
+
+  function setMode(m){
+    mode = m;
+    rebuild();
+  }
+
+  return { burst: burst, rain: rain, setMode: setMode, getMode: function(){ return mode; } };
 })();
 
+var burstHearts = Particles.burst;
+var heartRain = Particles.rain;
+
 /* ============================================================
-   WebAudio 音效（无需外部文件）
+   音效 + 背景音乐
    ============================================================ */
-var AudioFX = (function(){
+var Sound = (function(){
   var actx = null;
 
   function ensure(){
     if(!actx){
-      try{
-        actx = new (window.AudioContext || window.webkitAudioContext)();
-      }catch(e){ actx = null; }
+      try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch(e){ actx = null; }
     }
     if(actx && actx.state === 'suspended'){ actx.resume(); }
     return actx;
   }
 
-  function tone(freq, dur, type, gain){
+  function tone(freq, dur, type, gain, when){
     var c = ensure();
     if(!c) return;
+    var t0 = when === undefined ? c.currentTime : when;
     var o = c.createOscillator();
     var g = c.createGain();
     o.type = type || 'sine';
-    o.frequency.setValueAtTime(freq, c.currentTime);
-    g.gain.setValueAtTime(0, c.currentTime);
-    g.gain.linearRampToValueAtTime(gain || 0.08, c.currentTime + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gain || 0.08, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g);
     g.connect(c.destination);
-    o.start(c.currentTime);
-    o.stop(c.currentTime + dur + 0.02);
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
   }
 
   return {
@@ -732,34 +1043,267 @@ var AudioFX = (function(){
     soft:  function(){ tone(660, 0.16, 'sine', 0.05); },
     pop:   function(){ tone(1200, 0.09, 'triangle', 0.07); },
     warm:  function(){ tone(440, 0.30, 'sine', 0.05); },
+    err:   function(){
+      tone(200, 0.14, 'sawtooth', 0.05);
+      setTimeout(function(){ tone(160, 0.18, 'sawtooth', 0.045); }, 90);
+    },
+    ok: function(){
+      tone(660, 0.16, 'sine', 0.06);
+      setTimeout(function(){ tone(880, 0.20, 'sine', 0.055); }, 100);
+      setTimeout(function(){ tone(1320, 0.28, 'sine', 0.04); }, 210);
+    },
     chime: function(){
       tone(880, 0.28, 'sine', 0.06);
       setTimeout(function(){ tone(1320, 0.34, 'sine', 0.045); }, 110);
     },
+    /* 打字机轻响 */
+    type: function(){
+      var f = 900 + Math.random() * 600;
+      tone(f, 0.028, 'triangle', 0.013);
+    },
     reset: function(){ if(actx && actx.state === 'suspended') actx.resume(); }
+  };
+})();
+
+/* ---------- 背景音乐：WebAudio 合成钢琴循环 ---------- */
+var Music = (function(){
+  var ctx = null, master = null, delay = null, fb = null;
+  var playing = false;
+  var timer = null;
+  var step = 0;
+
+  var BPM = 60;
+  var stepDur = 60 / BPM / 2;   /* 八分音符 ≈ 0.5s */
+
+  /* 四个和弦，每和弦 8 个音（MIDI 音高） */
+  var bars = [
+    [57, 60, 64, 69, 64, 60, 57, 60],  /* Am */
+    [53, 57, 60, 65, 60, 57, 53, 57],  /* F  */
+    [48, 52, 55, 60, 55, 52, 48, 52],  /* C  */
+    [55, 59, 62, 67, 62, 59, 55, 59]   /* G  */
+  ];
+  var bass = [45, 41, 36, 43];         /* 低音根音 */
+
+  function m2f(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function init(){
+    if(ctx) return true;
+    try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ return false; }
+
+    master = ctx.createGain();
+    master.gain.value = 0.0;
+    master.connect(ctx.destination);
+
+    /* 简易混响：反馈延迟 */
+    delay = ctx.createDelay(1.0);
+    delay.delayTime.value = 0.32;
+    fb = ctx.createGain();
+    fb.gain.value = 0.34;
+    var wet = ctx.createGain();
+    wet.gain.value = 0.42;
+
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(wet);
+    wet.connect(master);
+
+    return true;
+  }
+
+  /* 钢琴味单音 */
+  function note(freq, when, dur, gain){
+    if(!ctx) return;
+    var o1 = ctx.createOscillator();
+    var o2 = ctx.createOscillator();
+    var g = ctx.createGain();
+    var lp = ctx.createBiquadFilter();
+
+    o1.type = 'triangle';
+    o2.type = 'sine';
+    o1.frequency.setValueAtTime(freq, when);
+    o2.frequency.setValueAtTime(freq * 2.002, when);
+
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(Math.min(freq * 6, 5200), when);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.6, 300), when + dur * 0.8);
+
+    var g2 = ctx.createGain();
+    g2.gain.value = 0.22;
+
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(gain, when + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+
+    o1.connect(lp);
+    o2.connect(g2);
+    g2.connect(lp);
+    lp.connect(g);
+    g.connect(master);
+    g.connect(delay);
+
+    o1.start(when); o2.start(when);
+    o1.stop(when + dur + 0.05);
+    o2.stop(when + dur + 0.05);
+  }
+
+  function tick(){
+    if(!ctx || !playing) return;
+    var bar = Math.floor(step / 8) % 4;
+    var idx = step % 8;
+    var now = ctx.currentTime + 0.06;
+
+    var n = bars[bar][idx];
+    note(m2f(n), now, 1.05, 0.085);
+
+    /* 每小节开头加低音长音 */
+    if(idx === 0){
+      note(m2f(bass[bar]), now, 2.4, 0.055);
+    }
+    /* 第 4 拍补一个高八度点缀 */
+    if(idx === 4){
+      note(m2f(n + 12), now, 0.7, 0.028);
+    }
+
+    step++;
+  }
+
+  function start(){
+    if(!init()) return false;
+    if(playing) return true;
+    playing = true;
+    step = 0;
+    if(ctx.state === 'suspended') ctx.resume();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.16, ctx.currentTime + 1.8);
+    tick();
+    timer = setInterval(tick, stepDur * 1000);
+    return true;
+  }
+
+  function stop(){
+    if(!playing) return;
+    playing = false;
+    if(timer){ clearInterval(timer); timer = null; }
+    if(ctx && master){
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0.0, ctx.currentTime + 0.7);
+    }
+  }
+
+  function toggle(){
+    if(playing) stop();
+    else start();
+    return playing;
+  }
+
+  return {
+    start: start,
+    stop: stop,
+    toggle: toggle,
+    isPlaying: function(){ return playing; }
   };
 })();
 
 /* ============================================================
    场景管理
    ============================================================ */
-var currentScene = 0;
+var currentScene = 's-lock';
 
-function go(n){
-  AudioFX.click();
-  var from = document.getElementById('s' + currentScene);
-  var to = document.getElementById('s' + n);
+function goTo(id){
+  Sound.click();
+  var from = document.getElementById(currentScene);
+  var to = document.getElementById(id);
   if(from) from.classList.remove('active');
-  if(to) to.classList.add('active');
-  currentScene = n;
+  if(to){
+    to.classList.add('active');
+    to.scrollTop = 0;
+  }
+  currentScene = id;
 
-  if(n === 1){ startMono(); }
-  if(n === 2){ startCountdown(); }
-  if(n === 3){ onHome(); }
+  if(id === 's1') startMono();
+  if(id === 's2') startCountdown();
+  if(id === 's3') onHome();
 }
 
 /* ============================================================
-   场景 1 独白打字机
+   密码锁
+   ============================================================ */
+var lockInput = '';
+var lockBoxes = document.querySelectorAll('.lock-box');
+
+function updateLockBoxes(){
+  for(var i = 0; i < lockBoxes.length; i++){
+    lockBoxes[i].textContent = lockInput.charAt(i) || '';
+    lockBoxes[i].classList.toggle('filled', i < lockInput.length);
+    lockBoxes[i].classList.remove('err');
+  }
+}
+
+function lockKey(k){
+  Sound.reset();
+
+  if(k === 'del'){
+    lockInput = lockInput.slice(0, -1);
+    updateLockBoxes();
+    Sound.soft();
+    return;
+  }
+
+  if(lockInput.length >= 4) return;
+
+  lockInput += k;
+  updateLockBoxes();
+  Sound.pop();
+
+  if(lockInput.length === 4){
+    setTimeout(checkLock, 220);
+  }
+}
+
+function checkLock(){
+  if(lockInput === CONFIG.PASSWORD){
+    Sound.ok();
+    burstHearts(36, window.innerWidth / 2, window.innerHeight / 2);
+    if(CONFIG.MUSIC_ON) Music.start();
+    setTimeout(function(){ goTo('s0'); }, 620);
+  }else{
+    Sound.err();
+    for(var i = 0; i < lockBoxes.length; i++){
+      lockBoxes[i].classList.add('err');
+    }
+    setTimeout(function(){
+      lockInput = '';
+      updateLockBoxes();
+    }, 520);
+  }
+}
+
+document.querySelector('.keypad').addEventListener('click', function(e){
+  var b = e.target.closest('.kbtn');
+  if(!b) return;
+  lockKey(b.getAttribute('data-k'));
+});
+
+/* 键盘输入 */
+document.addEventListener('keydown', function(e){
+  if(currentScene !== 's-lock') return;
+  if(/^[0-9]$/.test(e.key)) lockKey(e.key);
+  else if(e.key === 'Backspace') lockKey('del');
+});
+
+/* 提示 */
+document.getElementById('lockTip').addEventListener('click', function(){
+  var el = document.getElementById('lockReveal');
+  el.textContent = CONFIG.PASSWORD_HINT;
+  el.classList.toggle('show');
+  Sound.soft();
+});
+
+/* ============================================================
+   独白打字机
    ============================================================ */
 var MONO_LINES = [
   "我不是很会说话。\n所以把想说的，都放进这个页面里了。",
@@ -779,6 +1323,7 @@ function startMono(){
 function playMono(){
   var el = document.getElementById('monoText');
   var btn = document.getElementById('monoBtn');
+
   if(monoIndex >= MONO_LINES.length){
     btn.style.transition = 'opacity .8s ease';
     btn.style.opacity = '1';
@@ -788,15 +1333,14 @@ function playMono(){
   btn.style.opacity = '0';
   btn.style.pointerEvents = 'none';
 
-  var text = MONO_LINES[monoIndex];
-  typeText(el, text, 46, function(){
+  typeText(el, MONO_LINES[monoIndex], 46, function(){
     monoIndex++;
     setTimeout(playMono, 1500);
   });
 }
 
-/* 通用打字机 */
-function typeText(el, text, speed, done){
+/* 通用打字机（带打字音效） */
+function typeText(el, text, speed, done, noSound){
   el.innerHTML = '';
   var i = 0;
   var caret = document.createElement('span');
@@ -811,6 +1355,12 @@ function typeText(el, text, speed, done){
     }
     var ch = text.charAt(i);
     caret.insertAdjacentText('beforebegin', ch);
+
+    /* 打字音效：非空白字符，每 2 个响一次，避免太吵 */
+    if(!noSound && ch !== ' ' && ch !== '\n' && i % 2 === 0){
+      Sound.type();
+    }
+
     i++;
     var d = speed;
     if(ch === '。' || ch === '？' || ch === '！') d = speed * 4.2;
@@ -822,22 +1372,19 @@ function typeText(el, text, speed, done){
 }
 
 /* ============================================================
-   场景 2 倒计时
+   倒计时
    ============================================================ */
 var cdTimer = null;
 var cdTarget = null;
-var cdSkipped = false;
 
 function startCountdown(){
   if(cdTimer) return;
-
-  /* 目标：下一个凌晨三点 */
   var now = new Date();
-  cdTarget = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 3, 0, 0);
+  cdTarget = new Date(now.getFullYear(), now.getMonth(), now.getDate(),
+                      CONFIG.CD_HOUR, CONFIG.CD_MINUTE, 0);
   if(cdTarget.getTime() <= now.getTime()){
     cdTarget.setDate(cdTarget.getDate() + 1);
   }
-
   tickCountdown();
   cdTimer = setInterval(tickCountdown, 1000);
 }
@@ -864,15 +1411,10 @@ function tickCountdown(){
   var m = Math.floor((diff % 3600000) / 60000);
   var s = Math.floor((diff % 60000) / 1000);
 
-  var ed = document.getElementById('cdD');
-  var eh = document.getElementById('cdH');
-  var em = document.getElementById('cdM');
-  var es = document.getElementById('cdS');
-
-  setNum(ed, pad(d));
-  setNum(eh, pad(h));
-  setNum(em, pad(m));
-  setNum(es, pad(s));
+  setNum(document.getElementById('cdD'), pad(d));
+  setNum(document.getElementById('cdH'), pad(h));
+  setNum(document.getElementById('cdM'), pad(m));
+  setNum(document.getElementById('cdS'), pad(s));
 }
 
 function setNum(el, val){
@@ -883,39 +1425,36 @@ function setNum(el, val){
 }
 
 function skipCountdown(){
-  AudioFX.chime();
+  Sound.chime();
   if(cdTimer){ clearInterval(cdTimer); cdTimer = null; }
-  window.burstHearts(26);
-  setTimeout(function(){ go(3); }, 260);
+  burstHearts(26);
+  setTimeout(function(){ goTo('s3'); }, 260);
 }
 
 /* ============================================================
-   场景 3 主页
+   主页
    ============================================================ */
 var heartCount = 0;
-var visitedModules = {};
 
 function onHome(){
-  AudioFX.warm();
-  window.burstHearts(18);
+  Sound.warm();
+  burstHearts(18);
 }
 
 document.getElementById('grid').addEventListener('click', function(e){
   var btn = e.target.closest('.gbtn');
   if(!btn) return;
   var m = btn.getAttribute('data-m');
-  AudioFX.click();
+  Sound.click();
   heartCount++;
   document.getElementById('hCount').textContent = heartCount;
-
   var r = btn.getBoundingClientRect();
-  window.burstHearts(8, r.left + r.width/2, r.top + r.height/2);
-
+  burstHearts(8, r.left + r.width / 2, r.top + r.height / 2);
   openModule(m);
 });
 
 /* ============================================================
-   弹窗系统
+   弹窗
    ============================================================ */
 var modal = document.getElementById('modal');
 var mTitle = document.getElementById('mTitle');
@@ -925,14 +1464,16 @@ var mExtra = document.getElementById('mExtra');
 function openModal(title, body, extraHTML, big){
   mTitle.textContent = title;
   mBody.className = 'm-body' + (big ? ' big' : '');
+  mBody.style.cssText = '';
   mBody.innerHTML = '';
   mExtra.innerHTML = extraHTML || '';
   modal.classList.add('open');
+  modal.querySelector('.modal-box').scrollTop = 0;
   return mBody;
 }
 
 function closeModal(){
-  AudioFX.soft();
+  Sound.soft();
   modal.classList.remove('open');
 }
 
@@ -997,13 +1538,15 @@ function pickWord(){
    ============================================================ */
 function openModule(name){
   switch(name){
-    case 'words':  modWords();  break;
-    case 'days':   modDays();   break;
-    case 'beat':   modBeat();   break;
-    case 'wish':   modWish();   break;
-    case 'hug':    modHug();    break;
-    case 'letter': modLetter(); break;
-    case 'secret': modSecret(); break;
+    case 'words':    modWords();    break;
+    case 'days':     modDays();     break;
+    case 'progress': modProgress(); break;
+    case 'beat':     modBeat();     break;
+    case 'wish':     modWish();     break;
+    case 'hug':      modHug();      break;
+    case 'letter':   modLetter();   break;
+    case 'timeline': modTimeline(); break;
+    case 'secret':   modSecret();   break;
   }
 }
 
@@ -1012,13 +1555,13 @@ function modWords(){
   var txt = pickWord();
   var body = openModal('说给你听', '', '', false);
   typeText(body, txt, 42);
-  AudioFX.soft();
+  Sound.soft();
 }
 
 /* ---------- 我们多久了 ---------- */
 function modDays(){
   var html = ''
-    + '<input class="m-input" id="dayInput" type="date" value="2023-01-01">'
+    + '<input class="m-input" id="dayInput" type="date" value="' + CONFIG.DEFAULT_START + '">'
     + '<button class="m-close" style="margin-top:16px" id="dayCalc">算一算</button>'
     + '<div id="dayResult" style="margin-top:22px"></div>';
   openModal('我们多久了', '选一个开始的日子。', html, false);
@@ -1028,7 +1571,7 @@ function modDays(){
   var result = document.getElementById('dayResult');
 
   btn.onclick = function(){
-    AudioFX.pop();
+    Sound.pop();
     var v = input.value;
     if(!v){
       result.innerHTML = '<div class="m-sub">先选个日子吧。</div>';
@@ -1054,7 +1597,78 @@ function modDays(){
       + minutes.toLocaleString() + ' 分钟<br>'
       + '每一分钟，都算数。'
       + '</div>';
-    window.burstHearts(14);
+    burstHearts(14);
+  };
+}
+
+/* ---------- 纪念日进度 ---------- */
+function modProgress(){
+  var html = ''
+    + '<div style="text-align:left">'
+    + '<div class="m-sub" style="text-align:left;letter-spacing:.14em;margin:0 0 6px">开始</div>'
+    + '<input class="m-input" id="pgStart" type="date" value="' + CONFIG.DEFAULT_START + '">'
+    + '<div class="m-sub" style="text-align:left;letter-spacing:.14em;margin:16px 0 6px">到达</div>'
+    + '<input class="m-input" id="pgEnd" type="date" value="' + CONFIG.DEFAULT_TARGET + '">'
+    + '</div>'
+    + '<button class="m-close" style="margin-top:18px" id="pgGo">算一下</button>'
+    + '<div id="pgResult" style="margin-top:22px"></div>';
+
+  openModal('纪念日进度', '从一个日子，走到另一个。', html, false);
+
+  document.getElementById('pgGo').onclick = function(){
+    Sound.pop();
+    var s = document.getElementById('pgStart').value;
+    var e = document.getElementById('pgEnd').value;
+    var box = document.getElementById('pgResult');
+
+    if(!s || !e){
+      box.innerHTML = '<div class="m-sub">两个日子都要选。</div>';
+      return;
+    }
+
+    var start = new Date(s + 'T00:00:00').getTime();
+    var end = new Date(e + 'T00:00:00').getTime();
+    var now = Date.now();
+
+    if(end <= start){
+      box.innerHTML = '<div class="m-sub">后面的日子要晚一点。</div>';
+      return;
+    }
+
+    var total = end - start;
+    var done = now - start;
+    var pct = Math.max(0, Math.min(100, done / total * 100));
+    var leftDays = Math.max(0, Math.ceil((end - now) / 86400000));
+    var totalDays = Math.round(total / 86400000);
+
+    box.innerHTML =
+      '<div class="pg-wrap">'
+      + '<div class="pg-track"><div class="pg-fill" id="pgFill"></div></div>'
+      + '<div class="pg-pct" id="pgPct">0<span>%</span></div>'
+      + '<div class="pg-info" id="pgInfo"></div>'
+      + '</div>';
+
+    setTimeout(function(){
+      document.getElementById('pgFill').style.width = pct.toFixed(1) + '%';
+    }, 60);
+
+    /* 数字滚动 */
+    var cur = 0;
+    var target = pct;
+    var pctEl = document.getElementById('pgPct');
+    var iv = setInterval(function(){
+      cur += (target - cur) * 0.12;
+      if(Math.abs(target - cur) < 0.2){ cur = target; clearInterval(iv); }
+      pctEl.innerHTML = cur.toFixed(1) + '<span>%</span>';
+    }, 40);
+
+    document.getElementById('pgInfo').innerHTML =
+      '一共 ' + totalDays + ' 天<br>'
+      + '已经走过 ' + Math.max(0, Math.floor(done / 86400000)) + ' 天<br>'
+      + (leftDays > 0 ? '还剩 ' + leftDays + ' 天' : '已经到了')
+      + '<br><br><span style="color:#ffb3cd">不急，慢慢走。</span>';
+
+    burstHearts(16);
   };
 }
 
@@ -1073,21 +1687,21 @@ function modBeat(){
   var val = document.getElementById('beatVal');
   var clicks = [];
   var best = 0;
+  var shown = false;
 
   heart.onclick = function(){
-    AudioFX.pop();
+    Sound.pop();
     var now = Date.now();
     clicks.push(now);
-    /* 只保留最近 8 秒 */
     clicks = clicks.filter(function(t){ return now - t < 8000; });
 
     heart.classList.add('pop');
     setTimeout(function(){ heart.classList.remove('pop'); }, 120);
 
-    window.burstHearts(3);
+    burstHearts(3);
 
     if(clicks.length >= 2){
-      var span = (clicks[clicks.length-1] - clicks[0]) / 1000;
+      var span = (clicks[clicks.length - 1] - clicks[0]) / 1000;
       var bpm = Math.round((clicks.length - 1) / span * 60);
       if(bpm > 0 && bpm < 400){
         val.textContent = bpm;
@@ -1097,12 +1711,13 @@ function modBeat(){
       val.textContent = '···';
     }
 
-    if(clicks.length === 12){
+    if(clicks.length >= 12 && !shown){
+      shown = true;
       setTimeout(function(){
-        if(best > 0){
-          mBody.innerHTML = '<div style="text-align:center;font-size:15px;line-height:2.2">你的心跳有点快。<br>我的也是。</div>';
-          val.textContent = best;
-        }
+        mBody.innerHTML = '<div style="text-align:center;font-size:15px;line-height:2.2">'
+          + '你的心跳有点快。<br>我的也是。</div>';
+        val.textContent = best;
+        burstHearts(24);
       }, 400);
     }
   };
@@ -1117,14 +1732,11 @@ function modWish(){
 
   document.getElementById('wishGo').onclick = function(){
     var v = document.getElementById('wishInput').value.trim();
-    if(!v){
-      AudioFX.soft();
-      return;
-    }
-    AudioFX.chime();
+    if(!v){ Sound.soft(); return; }
+
+    Sound.chime();
     closeModal();
 
-    /* 生成上升的星星 */
     for(var i = 0; i < 14; i++){
       (function(idx){
         setTimeout(function(){
@@ -1135,8 +1747,9 @@ function modWish(){
           el.style.top = (60 + Math.random() * 30) + 'vh';
           el.style.width = size + 'px';
           el.style.height = size + 'px';
-          el.style.animationDelay = '0s';
-          el.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="42" fill="#ffd89b"/><circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/></svg>';
+          el.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%">'
+            + '<circle cx="50" cy="50" r="42" fill="#ffd89b"/>'
+            + '<circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/></svg>';
           el.style.filter = 'drop-shadow(0 0 14px rgba(255,216,155,.95))';
           document.body.appendChild(el);
           setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 3000);
@@ -1144,20 +1757,17 @@ function modWish(){
       })(i);
     }
 
-    /* 显示愿望 */
     setTimeout(function(){
-      window.burstHearts(20);
+      burstHearts(20);
       openModal('你的愿望', '「' + v + '」\n\n收到了。\n我会替你记着。', '', false);
-      var b = mBody;
-      b.style.whiteSpace = 'pre-wrap';
     }, 900);
   };
 }
 
-/* ---------- 抱抱 ---------- */
+/* ---------- 抱一下 ---------- */
 function modHug(){
   openModal('抱一下', '闭上了眼睛，倒数三秒。', '', false);
-  AudioFX.warm();
+  Sound.warm();
 
   var body = mBody;
   var seq = ['3', '2', '1', '🫂'];
@@ -1166,22 +1776,22 @@ function modHug(){
   function step(){
     if(i >= seq.length){
       setTimeout(function(){
-        window.burstHearts(40);
-        window.heartRain(24);
-        AudioFX.chime();
+        burstHearts(40);
+        heartRain(24);
+        Sound.chime();
         body.className = 'm-body';
         body.style.fontSize = '15px';
         body.style.lineHeight = '2.3';
-        body.innerHTML = '抱到了。\n\n虽然隔着一块屏幕，\n但我这边，是热的。';
         body.style.whiteSpace = 'pre-wrap';
+        body.innerHTML = '抱到了。\n\n虽然隔着一块屏幕，\n但我这边，是热的。';
         mTitle.textContent = '抱到了';
       }, 500);
       return;
     }
     body.className = 'm-body big';
     body.textContent = seq[i];
-    AudioFX.pop();
-    if(i === 3){ body.style.fontSize = '64px'; }
+    if(i === 3) body.style.fontSize = '64px';
+    Sound.pop();
     i++;
     setTimeout(step, i === 4 ? 700 : 800);
   }
@@ -1223,30 +1833,110 @@ function modLetter(){
   body.style.fontSize = '14.5px';
   body.style.lineHeight = '2.15';
   typeText(body, LETTER, 26);
-  AudioFX.soft();
+  Sound.soft();
+}
+
+/* ---------- 你说过的话（时间轴） ---------- */
+var TL_KEY = 'her_words_v1';
+
+var DEFAULT_TIMELINE = [
+  { d: "第一次", t: "「你也这么晚还没睡？」" },
+  { d: "某个雨天", t: "「我今天有点累。」" },
+  { d: "那天", t: "「谢谢你，真的。」" },
+  { d: "最近", t: "「明天见。」" }
+];
+
+function loadTimeline(){
+  try{
+    var raw = localStorage.getItem(TL_KEY);
+    if(raw){
+      var arr = JSON.parse(raw);
+      if(Array.isArray(arr)) return arr;
+    }
+  }catch(e){}
+  return DEFAULT_TIMELINE.slice();
+}
+
+function saveTimeline(arr){
+  try{ localStorage.setItem(TL_KEY, JSON.stringify(arr)); }catch(e){}
+}
+
+function modTimeline(){
+  var html = ''
+    + '<div id="tlList"></div>'
+    + '<div class="tl-add">'
+    + '  <input id="tlInput" placeholder="她说过的一句话…" maxlength="40">'
+    + '  <button id="tlAdd">记下</button>'
+    + '</div>';
+
+  openModal('你说过的话', '', html, false);
+  renderTimeline();
+
+  document.getElementById('tlAdd').onclick = function(){
+    var inp = document.getElementById('tlInput');
+    var v = inp.value.trim();
+    if(!v){ Sound.soft(); return; }
+    var arr = loadTimeline();
+    var now = new Date();
+    var label = (now.getMonth() + 1) + "月" + now.getDate() + "日";
+    arr.unshift({ d: label, t: "「" + v + "」" });
+    saveTimeline(arr);
+    inp.value = '';
+    Sound.pop();
+    burstHearts(10);
+    renderTimeline();
+  };
+}
+
+function renderTimeline(){
+  var box = document.getElementById('tlList');
+  if(!box) return;
+  var arr = loadTimeline();
+
+  if(arr.length === 0){
+    box.innerHTML = '<div class="tl-empty">还没有记下什么。<br>从今天开始吧。</div>';
+    return;
+  }
+
+  var h = '<div class="tl">';
+  for(var i = 0; i < arr.length; i++){
+    h += '<div class="tl-item">'
+      + '<div class="tl-del" data-i="' + i + '">×</div>'
+      + '<div class="tl-date">' + escapeHTML(arr[i].d) + '</div>'
+      + '<div class="tl-text">' + escapeHTML(arr[i].t) + '</div>'
+      + '</div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+
+  var dels = box.querySelectorAll('.tl-del');
+  for(var k = 0; k < dels.length; k++){
+    dels[k].onclick = function(){
+      var idx = parseInt(this.getAttribute('data-i'), 10);
+      var arr2 = loadTimeline();
+      arr2.splice(idx, 1);
+      saveTimeline(arr2);
+      Sound.soft();
+      renderTimeline();
+    };
+  }
+}
+
+function escapeHTML(s){
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /* ---------- 秘密 ---------- */
 function modSecret(){
   var body = openModal('这里有个秘密', '', '', false);
-  var lines = [
-    '再点一次。',
-    '还没到。',
-    '快到了。',
-    '别急。',
-    '好吧。',
-    '我说。'
-  ];
+  var lines = ['再点一次。', '还没到。', '快到了。', '别急。', '好吧。', '我说。'];
   var idx = 0;
 
   function next(){
-    if(idx >= lines.length){
-      revealSecret();
-      return;
-    }
+    if(idx >= lines.length){ revealSecret(); return; }
     body.className = 'm-body';
     body.textContent = lines[idx];
-    AudioFX.pop();
+    Sound.pop();
     idx++;
     setTimeout(next, 620);
   }
@@ -1254,9 +1944,9 @@ function modSecret(){
 }
 
 function revealSecret(){
-  window.burstHearts(50);
-  window.heartRain(40);
-  AudioFX.chime();
+  burstHearts(50);
+  heartRain(40);
+  Sound.chime();
 
   var body = mBody;
   body.className = 'm-body';
@@ -1278,51 +1968,154 @@ function revealSecret(){
     + "你懂的。";
 
   typeText(body, txt, 40, function(){
-    setTimeout(function(){
-      window.burstHearts(30);
-    }, 400);
+    setTimeout(function(){ burstHearts(30); }, 400);
   });
 }
 
 /* ============================================================
    心门点击
    ============================================================ */
-document.getElementById('doorHeart').addEventListener('click', function(e){
-  AudioFX.chime();
+document.getElementById('doorHeart').addEventListener('click', function(){
+  Sound.chime();
   var r = this.getBoundingClientRect();
-  window.burstHearts(30, r.left + r.width/2, r.top + r.height/2);
-  setTimeout(function(){ go(1); }, 420);
+  burstHearts(30, r.left + r.width / 2, r.top + r.height / 2);
+  setTimeout(function(){ goTo('s1'); }, 420);
 });
 
 /* ============================================================
-   全局点击音效（首次交互解锁音频）
+   音乐开关
+   ============================================================ */
+var btnMusic = document.getElementById('btnMusic');
+
+btnMusic.addEventListener('click', function(){
+  Sound.reset();
+  var on = Music.toggle();
+  btnMusic.classList.toggle('off', !on);
+  btnMusic.textContent = on ? '♪' : '♪';
+  Sound.soft();
+});
+
+/* ============================================================
+   主题切换
+   ============================================================ */
+var btnTheme = document.getElementById('btnTheme');
+var themeIdx = 0;
+var THEME_ICON = { heart: '♥', snow: '❄', firefly: '✦' };
+
+btnTheme.textContent = THEME_ICON[CONFIG.THEMES[0]];
+
+btnTheme.addEventListener('click', function(){
+  Sound.reset();
+  themeIdx = (themeIdx + 1) % CONFIG.THEMES.length;
+  var m = CONFIG.THEMES[themeIdx];
+  Particles.setMode(m);
+  btnTheme.textContent = THEME_ICON[m];
+  Sound.soft();
+});
+
+/* ============================================================
+   长按彩蛋
+   ============================================================ */
+(function(){
+  var bar = document.getElementById('lp-bar');
+  var tip = document.getElementById('lp-tip');
+  var egg = document.getElementById('egg');
+  var eggTxt = document.getElementById('eggTxt');
+
+  var holding = false;
+  var startAt = 0;
+  var raf = null;
+  var fired = false;
+
+  function loop(){
+    if(!holding) return;
+    var el = Date.now() - startAt;
+    var p = Math.min(1, el / CONFIG.LONGPRESS_MS);
+    bar.style.width = (p * 100) + '%';
+
+    if(p >= 1 && !fired){
+      fired = true;
+      holding = false;
+      bar.style.width = '0%';
+      tip.classList.remove('show');
+      showEgg();
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  function down(e){
+    if(egg.classList.contains('show')) return;
+    /* 输入框里长按不触发 */
+    if(e.target.tagName === 'INPUT') return;
+    holding = true;
+    fired = false;
+    startAt = Date.now();
+    tip.classList.add('show');
+    raf = requestAnimationFrame(loop);
+  }
+
+  function up(){
+    if(!holding) return;
+    holding = false;
+    if(raf) cancelAnimationFrame(raf);
+    bar.style.width = '0%';
+    tip.classList.remove('show');
+  }
+
+  document.addEventListener('pointerdown', down);
+  document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
+  document.addEventListener('pointerleave', up);
+
+  function showEgg(){
+    eggTxt.textContent = '';
+    egg.classList.add('show');
+    Sound.chime();
+    heartRain(50);
+    burstHearts(60);
+
+    typeText(eggTxt, CONFIG.EGG_TEXT, 70, function(){
+      setTimeout(function(){ burstHearts(24); }, 300);
+    });
+  }
+
+  window.hideEgg = function(){
+    egg.classList.remove('show');
+    Sound.soft();
+  };
+})();
+
+/* ============================================================
+   首次交互解锁音频
    ============================================================ */
 document.addEventListener('touchstart', function once(){
-  AudioFX.reset();
+  Sound.reset();
   document.removeEventListener('touchstart', once);
 }, { passive: true });
 
 document.addEventListener('click', function once2(){
-  AudioFX.reset();
+  Sound.reset();
   document.removeEventListener('click', once2);
 }, { passive: true });
 
 /* ============================================================
-   键盘彩蛋：按 L 触发爱心雨
+   键盘彩蛋
    ============================================================ */
 document.addEventListener('keydown', function(e){
   if(e.key === 'l' || e.key === 'L'){
-    window.heartRain(26);
-    AudioFX.chime();
+    heartRain(26);
+    Sound.chime();
   }
 });
 
 /* ============================================================
-   初始化
+   启动
    ============================================================ */
 console.log('%c只给你一个人', 'color:#ff6b9d;font-size:20px;font-weight:bold;text-shadow:0 0 20px #ff6b9d');
 console.log('%c如果看到了这行字，说明你翻开了它。', 'color:#ffd6e8;font-size:13px');
-console.log('%c按 L 键，会有惊喜。', 'color:#9b8aa8;font-size:12px');
+console.log('%c按 L 键有惊喜。长按屏幕 5 秒，还有一句。', 'color:#9b8aa8;font-size:12px');
+console.log('%c密码在代码第 4 行附近（CONFIG.PASSWORD）。', 'color:#5c4c68;font-size:11px');
 </script>
 </body>
 </html>
